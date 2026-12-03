@@ -19,6 +19,7 @@ import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -69,32 +70,39 @@ public class MainActivity extends Activity {
         return null;
     }
 
+    private void sendFile(byte[] data, String fileName, String mime, String text, String phone) {
+        try {
+            File dir = new File(getCacheDir(), "share");
+            dir.mkdirs();
+            File f = new File(dir, fileName.replaceAll("[\\\\/:*?\"<>|]", "_"));
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(data); }
+            Uri uri = FileProvider.getUriForFile(this, "com.mashkantek.app.files", f);
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType(mime);
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            i.putExtra(Intent.EXTRA_TEXT, text);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            String wa = waPackage();
+            if (wa != null) {
+                i.setPackage(wa);
+                if (phone != null && phone.length() >= 11) i.putExtra("jid", phone + "@s.whatsapp.net");
+                try { startActivity(i); return; } catch (ActivityNotFoundException ignored) { i.setPackage(null); i.removeExtra("jid"); }
+            }
+            startActivity(Intent.createChooser(i, "שליחת הדוח"));
+        } catch (Exception e) {
+            Toast.makeText(this, "שגיאה בשליחת הדוח", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     class Bridge {
         @JavascriptInterface
         public void shareImage(String b64, String fileName, String text, String phone) {
-            runOnUiThread(() -> {
-                try {
-                    File dir = new File(getCacheDir(), "share");
-                    dir.mkdirs();
-                    File f = new File(dir, fileName.replaceAll("[\\\\/:*?\"<>|]", "_"));
-                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
-                    Uri uri = FileProvider.getUriForFile(MainActivity.this, "com.mashkantek.app.files", f);
-                    Intent i = new Intent(Intent.ACTION_SEND);
-                    i.setType("image/png");
-                    i.putExtra(Intent.EXTRA_STREAM, uri);
-                    i.putExtra(Intent.EXTRA_TEXT, text);
-                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    String wa = waPackage();
-                    if (wa != null) {
-                        i.setPackage(wa);
-                        if (phone != null && phone.length() >= 11) i.putExtra("jid", phone + "@s.whatsapp.net");
-                        try { startActivity(i); return; } catch (ActivityNotFoundException ignored) { i.setPackage(null); i.removeExtra("jid"); }
-                    }
-                    startActivity(Intent.createChooser(i, "שליחת הדוח"));
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "שגיאה בשליחת הדוח", Toast.LENGTH_SHORT).show();
-                }
-            });
+            runOnUiThread(() -> sendFile(Base64.decode(b64, Base64.DEFAULT), fileName, "image/png", text, phone));
+        }
+
+        @JavascriptInterface
+        public void shareFile(String content, String fileName, String mime, String text, String phone) {
+            runOnUiThread(() -> sendFile(content.getBytes(StandardCharsets.UTF_8), fileName, mime, text, phone));
         }
 
         @JavascriptInterface
