@@ -63,6 +63,7 @@ input,select,button{font:inherit;color:inherit}
   </div>
 </div></header>
 
+
 <style>
 main{max-width:560px;margin:auto;padding:14px 14px 10px}
 section[hidden]{display:none}
@@ -73,14 +74,16 @@ h2{font-size:18px;margin:0 0 12px;font-weight:800}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .f{display:block;font-size:13px;color:var(--mut);font-weight:500}
 .inp{position:relative;margin-top:4px}
-.inp input{width:100%;background:var(--fld);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;font-weight:700;min-height:50px;outline:0;transition:border-color .2s}
-.inp input:focus{border-color:var(--bl);background:var(--card)}
+.inp input,.in{width:100%;background:var(--fld);border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;font-size:16px;font-weight:700;min-height:48px;outline:0;transition:border-color .2s}
+.inp input:focus,.in:focus{border-color:var(--bl);background:var(--card)}
 .inp.cur input{padding-left:34px}
 .inp.cur::after{content:"₪";position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700}
 .inp.pc::after{content:"%"}
+select.in{appearance:none;font-size:15px}
 button:focus-visible,a:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--fld);padding:4px;border-radius:14px;margin:6px 0 14px}
-.seg button{border:0;background:none;border-radius:11px;min-height:48px;padding:4px;cursor:pointer;font-size:14px;font-weight:700;line-height:1.2}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0 0}
+.seg button{border:0;background:none;border-radius:11px;min-height:46px;padding:4px;cursor:pointer;font-size:14px;font-weight:700;line-height:1.2}
 .seg button small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(51,5,63,.15);color:var(--bl)}
 .sl{margin-top:14px}
@@ -88,11 +91,30 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--bl);outline-offset:
 .sl .t b{font-size:20px;font-weight:800;color:var(--bl)}
 input[type=range]{width:100%;height:36px;accent-color:var(--bl);margin:2px 0 0}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
-.sum{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .sum:last-child{border:0}.sum b{white-space:nowrap}
 .good{color:var(--tl)}.warn{color:#c79a00}.bad{color:var(--rd)}
-.total{display:flex;justify-content:space-between;align-items:center;background:var(--fld);border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700}
-.total b{font-size:22px}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--fld);border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700;gap:10px}
+.total b{font-size:22px;white-space:nowrap}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.split div{border-radius:14px;padding:12px;background:var(--fld);font-size:13px;color:var(--mut)}
+.split b{display:block;font-size:22px;color:var(--ink);white-space:nowrap}
+.split div.hl{background:linear-gradient(120deg,#550471,#a1006f 55%,#e40066);color:#f3dcf5}.split div.hl b{color:#fff}
+.row{display:grid;gap:6px;align-items:center;margin-bottom:8px}
+.r3{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 36px}
+.r4{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) 50px 36px}
+.rs{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr) minmax(0,.7fr) 36px}
+.rhd{font-size:12px;color:var(--mut);margin-bottom:4px}
+.del{width:36px;height:46px;border:0;background:none;color:var(--mut);font-size:24px;cursor:pointer;border-radius:12px;padding:0}
+.unit{height:48px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;font-weight:800;cursor:pointer;color:var(--bl)}
+.add{width:100%;min-height:46px;border:1.5px dashed var(--bl);background:none;border-radius:12px;color:var(--bl);font-weight:700;cursor:pointer;margin-top:2px}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:10px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--bl)}
+.stg{border-radius:14px;background:var(--fld);padding:10px 12px;margin-top:8px;font-size:13px;color:var(--mut)}
+.stg .a{display:flex;justify-content:space-between;color:var(--ink);font-size:15px;font-weight:700;margin-bottom:2px;gap:8px}
+.stg .a b{white-space:nowrap}
+.pre{display:flex;gap:8px;margin-bottom:10px}
+.pre button{flex:1;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
 </style>
 <main>
 <section id="deal">
@@ -105,46 +127,77 @@ input[type=range]{width:100%;height:36px;accent-color:var(--bl);margin:2px 0 0}
     <h2>פרטי העסקה</h2>
     <span class="f">סוג רוכש</span>
     <div class="seg" id="ptype">
-      <button data-v="first" aria-pressed="true">דירה ראשונה<small>עד 75%</small></button>
+      <button data-v="first">דירה יחידה<small>עד 75%</small></button>
       <button data-v="improve">משפר דיור<small>עד 70%</small></button>
-      <button data-v="invest">משקיע<small>עד 50%</small></button>
+      <button data-v="invest">משקיע / נוספת<small>עד 50%</small></button>
     </div>
-    <div class="g2">
-      <label class="f">שווי נכס<div class="inp cur"><input id="value" class="money" inputmode="numeric" value="2,000,000"></div></label>
-      <label class="f">הון עצמי<div class="inp cur"><input id="equity" class="money" inputmode="numeric" value="550,000"></div></label>
+    <label class="f">מחיר הנכס<div class="inp cur"><input data-s="value" class="money" inputmode="numeric"></div></label>
+    <div style="margin-top:12px"><span class="f">אחוז מימון רצוי</span>
+      <div>
+        <div class="inp cur pc" style="margin:6px 0 0"><input data-s="ltv" id="ltvIn" inputmode="decimal"></div>
+        <div class="seg four" id="ltvChips" style="margin-top:8px"><button data-ltv="50">50%</button><button data-ltv="60">60%</button><button data-ltv="70">70%</button><button data-ltv="75">75%</button></div>
+      </div>
     </div>
+    <div class="split"><div>הון עצמי לנכס<b id="dEq">₪0</b></div><div class="hl">סכום המשכנתא<b id="dLoan">₪0</b></div></div>
+    <p class="note" id="ltvWarn"></p>
     <div class="sl"><div class="t"><span class="f">תקופה</span><b><span id="yearsV">25</span> שנים</b></div>
-      <input type="range" id="years" min="4" max="30" step="1" value="25"></div>
+      <input type="range" data-s="years" id="years" min="4" max="30" step="1"></div>
+    <label class="f" style="margin-top:8px">הון עצמי שיש ללקוח בפועל (לא חובה)<div class="inp cur"><input data-s="avail" class="money" inputmode="numeric" placeholder="0"></div></label>
+    <p class="note">אם תמלא, נבדוק שההון מכסה גם מס רכישה ועלויות.</p>
+  </div>
+</section>
+
+<section id="costs" hidden>
+  <div class="card">
+    <h2>מס רכישה</h2>
+    <div id="taxBox"></div>
+  </div>
+  <div class="card">
+    <h2>עלויות נוספות</h2>
+    <div class="row r4 rhd"><span>סעיף</span><span>סכום</span><span>₪ / %</span><span></span></div>
+    <div data-list="costs"></div>
+    <button class="add" data-add="costs">+ הוספת עלות</button>
+    <label class="chk"><input type="checkbox" id="vat"> להוסיף מע"מ (18%) לעלויות</label>
+    <div class="total"><span>סה"כ עלויות</span><b id="costsTot">₪0</b></div>
+  </div>
+  <div class="card">
+    <h2>כמה כסף צריך בסך הכול</h2>
+    <div id="cashBox"></div>
+  </div>
+  <div class="card">
+    <h2>תשלומים לפי החוזה</h2>
+    <div class="pre"><button data-preset="used">יד שנייה</button><button data-preset="new">דירה מקבלן</button></div>
+    <div class="row rs rhd"><span>שלב</span><span>% מהמחיר</span><span>חודש</span><span></span></div>
+    <div data-list="stages"></div>
+    <button class="add" data-add="stages">+ הוספת תשלום</button>
+    <div id="stagesOut"></div>
+    <p class="note">ההון העצמי משולם קודם, והמשכנתא נמשכת בשלבים לפי החוזה. ההחזר החודשי גדל עם כל משיכה.</p>
   </div>
 </section>
 
 <section id="budget" hidden>
   <div class="card">
     <h2>הכנסות נטו בחודש</h2>
-    <div class="g2">
-      <label class="f">לווה 1<div class="inp cur"><input id="inc1" class="money" inputmode="numeric" value="14,000"></div></label>
-      <label class="f">לווה 2<div class="inp cur"><input id="inc2" class="money" inputmode="numeric" value="11,000"></div></label>
-      <label class="f">הכנסות נוספות<div class="inp cur"><input id="inc3" class="money" inputmode="numeric" value="0"></div></label>
-    </div>
+    <div data-list="incomes"></div>
+    <button class="add" data-add="incomes">+ הוספת הכנסה</button>
+  </div>
+  <div class="card">
+    <h2>הלוואות קיימות</h2>
+    <div data-list="loans"></div>
+    <button class="add" data-add="loans">+ הוספת הלוואה</button>
   </div>
   <div class="card">
     <h2>הוצאות בחודש</h2>
-    <div class="g2">
-      <label class="f">הלוואות קיימות<div class="inp cur"><input id="loans" class="money" inputmode="numeric" value="1,200"></div></label>
-      <label class="f">הוצאות קבועות<div class="inp cur"><input id="fixed" class="money" inputmode="numeric" value="3,500"></div></label>
-      <label class="f">הוצאות מחיה<div class="inp cur"><input id="living" class="money" inputmode="numeric" value="7,000"></div></label>
-      <label class="f">אחר<div class="inp cur"><input id="other" class="money" inputmode="numeric" value="0"></div></label>
-    </div>
-    <p class="note">קבועות: ארנונה, חשבונות, ביטוחים, גן. מחיה: אוכל, רכב, דלק.</p>
+    <div data-list="expenses"></div>
+    <button class="add" data-add="expenses">+ הוספת הוצאה</button>
   </div>
   <div class="card" id="budgetSum"></div>
 </section>
 
 <style>
 .trk{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;border-inline-start:6px solid var(--c)}
-.trk .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.trk .hd b{font-size:16px}
-.trk .hd span{font-size:12px;color:var(--mut);background:var(--fld);padding:2px 8px;border-radius:999px}
+.trk .hd{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.trk .tag{font-size:12px;color:var(--mut);background:var(--fld);padding:2px 8px;border-radius:999px;white-space:nowrap}
 .trk .pay{font-size:14px;color:var(--mut);margin-top:8px}
 .trk .pay b{color:var(--ink)}
 .mixbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:4px 0 12px;background:var(--fld)}
@@ -152,10 +205,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--bl);margin:2px 0 0}
 </style>
 <section id="mix" hidden>
   <div class="card">
-    <h2>תמהיל מקוצר</h2>
+    <h2>תמהיל</h2>
     <div class="mixbar" id="mixbar"></div>
-    <div id="tracks"></div>
-    <div id="mixNote"></div>
+    <div data-list="tracks"></div>
+    <button class="add" data-add="tracks">+ הוספת מסלול</button>
+    <div id="mixNote" style="margin-top:8px"></div>
     <p class="note">ריביות לדוגמה – עדכן לפי ההצעה מהבנק.</p>
   </div>
 </section>
@@ -168,8 +222,8 @@ th{color:var(--mut);font-weight:500;font-size:12px}
 td:first-child{font-weight:800;position:sticky;right:0;background:var(--card)}
 td.hit{background:var(--ac);color:#33053f;font-weight:800;border-radius:10px}
 .yl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.yl div{background:var(--fld);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
-.yl b{display:block;font-size:17px;color:var(--ink);white-space:nowrap}
+.yl div{background:var(--fld);border-radius:14px;padding:10px 4px;text-align:center;font-size:13px;color:var(--mut)}
+.yl b{display:block;font-size:16px;color:var(--ink);white-space:nowrap}
 .yl div.on{background:var(--bl);color:#ffe3f0}.yl div.on b{color:#fff}
 @media(max-width:380px){.yl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -186,12 +240,12 @@ td.hit{background:var(--ac);color:#33053f;font-weight:800;border-radius:10px}
 </section>
 
 <style>
-.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.chk:last-child{border:0}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ck:last-of-type{border:0}
 .dot{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;margin-top:1px}
 .dot.good{background:var(--tl)}.dot.warn{background:#e0b400}.dot.bad{background:var(--rd)}
-.maxp{background:var(--navy);color:#fff;border-radius:16px;padding:14px;margin-top:12px}
-.maxp span{font-size:13px;color:#e2c6ea}.maxp b{display:block;font-size:30px;font-weight:800;color:var(--ac)}
+.maxp{background:linear-gradient(120deg,#550471,#a1006f 55%,#e40066);color:#fff;border-radius:16px;padding:14px;margin-top:12px}
+.maxp span{font-size:13px;color:#f3dcf5}.maxp b{display:block;font-size:30px;font-weight:800}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;border:0;font-weight:800;font-size:16px;text-decoration:none;cursor:pointer;margin-top:10px}
 .wa{background:var(--wa);color:#05301a}.sec{background:var(--fld);color:var(--ink);border:1.5px solid var(--line)}
 pre{white-space:pre-wrap;font:14px/1.6 Heebo,Arial;margin:0;background:var(--fld);border-radius:14px;padding:12px;max-height:340px;overflow:auto}
@@ -248,8 +302,8 @@ pre{white-space:pre-wrap;font:14px/1.6 Heebo,Arial;margin:0;background:var(--fld
   <div class="card">
     <h2>חתימה</h2>
     <div class="g2">
-      <label class="f">שם היועץ<div class="inp"><input id="advisor" value="מנחם אברמציוב"></div></label>
-      <label class="f">טלפון ליצירת קשר<div class="inp"><input id="advPhone" type="tel" inputmode="tel" value="053-9306472" dir="ltr" style="text-align:right"></div></label>
+      <label class="f">שם היועץ<div class="inp"><input data-s="advisor" data-t="1"></div></label>
+      <label class="f">טלפון ליצירת קשר<div class="inp"><input data-s="advPhone" data-t="1" type="tel" inputmode="tel" dir="ltr" style="text-align:right"></div></label>
     </div>
   </div>
   <details class="card"><summary style="cursor:pointer;font-weight:700">תצוגת הודעת הטקסט</summary><pre id="preview" style="margin-top:10px"></pre></details>
@@ -257,19 +311,20 @@ pre{white-space:pre-wrap;font:14px/1.6 Heebo,Arial;margin:0;background:var(--fld
 </main>
 
 <style>
-.nav{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(51,5,63,.08)}
-.nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;font-size:12px;color:var(--mut);cursor:pointer;border-radius:12px;font-weight:500}
-.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;padding:2px 12px;box-sizing:content-box;border-radius:999px;transition:background .2s}
+.nav{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(51,5,63,.08)}
+.nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;font-size:11.5px;color:var(--mut);cursor:pointer;border-radius:12px;font-weight:500;padding:0}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;padding:3px 10px;box-sizing:content-box;border-radius:999px;transition:background .2s}
 .nav button[aria-selected=true]{color:var(--bl);font-weight:800}
 .nav button[aria-selected=true] svg{background:light-dark(#fbe0ee,#4a1d5a)}
-.fab{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;width:58px;height:58px;border-radius:50%;background:var(--wa);color:#05301a;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.toast{position:fixed;bottom:calc(150px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;white-space:nowrap}
+.fab{position:fixed;left:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:7;width:58px;height:58px;border-radius:50%;background:var(--wa);color:#05301a;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.toast{position:fixed;bottom:calc(150px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30;white-space:nowrap}
 .toast.on{opacity:1}
 </style>
-<a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="שלח דוח ללקוח"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.8-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.2.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 .9c.3.1.4.2.5.3 0 .1 0 .7-.2 1.2z"/></svg></a>
+<a class="fab" id="fab" href="#" aria-label="שלח דוח ללקוח"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.8-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.2.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 .9c.3.1.4.2.5.3 0 .1 0 .7-.2 1.2z"/></svg></a>
 <nav class="nav"><div id="tabs" role="tablist">
   <button data-t="deal" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>עסקה</button>
+  <button data-t="costs"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>עלויות</button>
   <button data-t="budget"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg>תקציב</button>
   <button data-t="mix"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/></svg>תמהיל</button>
   <button data-t="table"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>החזרים</button>
@@ -281,84 +336,89 @@ pre{white-space:pre-wrap;font:14px/1.6 Heebo,Arial;margin:0;background:var(--fld
 <script>
 {
 const $=id=>document.getElementById(id);
-const ids=['name','phone','value','equity','years','inc1','inc2','inc3','loans','fixed','living','other','advisor','advPhone'];
-const LTV={first:75,improve:70,invest:50},PT={first:'דירה ראשונה',improve:'משפר דיור',invest:'משקיע'};
-const COLORS=['#550471','#e40066','#f75b0e','#a1006f'];
-let ptype='first';
-let tracks=[{n:'פריים',p:33,r:5.0,fixed:false},{n:'קבועה לא צמודה',p:34,r:4.8,fixed:true},{n:'משתנה כל 5 צמודה',p:33,r:3.9,fixed:false}];
-const ME='972539306472';
-const num=id=>parseFloat(String($(id).value).replace(/[^\d.]/g,''))||0;
 const fmt=v=>Math.round(v).toLocaleString('en-US');
-const ils=v=>'\u200E'+(v<0?'-':'')+'₪'+fmt(Math.abs(v));
+const ils=v=>'‎'+(v<0?'-':'')+'₪'+fmt(Math.abs(v));
 const pct=v=>(Math.round(v*10)/10)+'%';
+const pn=s=>parseFloat(String(s).replace(/[^\d.]/g,''))||0;
 const pmt=(P,r,y)=>{const n=y*12,i=r/1200;if(P<=0||n<=0)return 0;return i?P*i/(1-Math.pow(1+i,-n)):P/n};
 const pv=(M,r,y)=>{const n=y*12,i=r/1200;if(M<=0||n<=0)return 0;return i?M*(1-Math.pow(1+i,-n))/i:M*n};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const intlPhone=p=>{let d=String(p).replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return d};
+const LTV={first:75,improve:70,invest:50},PT={first:'דירה יחידה',improve:'משפר דיור',invest:'דירה נוספת / משקיע'};
+const COLORS=['#550471','#e40066','#f75b0e','#a1006f','#1fa7ad','#7a4bd1','#c79a00'];
+const TYPES=[['פריים',0,0],['קבועה לא צמודה',1,0],['קבועה צמודה',1,1],['משתנה כל 5 צמודה',0,1],['משתנה כל 5 לא צמודה',0,0],['משתנה כל 2 צמודה',0,1],['משתנה כל שנה (מק"מ)',0,0]];
+const tinfo=n=>{const t=TYPES.find(x=>x[0]===n);return t?{fixed:!!t[1],idx:!!t[2]}:{fixed:/קבוע/.test(n),idx:/צמוד/.test(n)&&!/לא צמוד/.test(n)}};
+const TAX1=[[1978745,0],[2347040,3.5],[6055070,5],[20183565,8],[Infinity,10]];
+const TAX2=[[6055070,8],[Infinity,10]];
+const PRESETS={used:[['חתימה',10,0],['תשלום שני',40,2],['מסירה',50,4]],new:[['חתימה',15,0],['שלב שלד',25,12],['שלב טיח',25,24],['מסירה',35,36]]};
+const NEW={incomes:{n:'הכנסה נוספת',v:0},loans:{n:'הלוואה',v:0},expenses:{n:'הוצאה',v:0},costs:{n:'עלות',v:0,u:'₪'},tracks:{n:'קבועה צמודה',p:0,r:3.5},stages:{n:'תשלום',p:0,m:0}};
+const DEF={ptype:'first',value:2000000,ltv:70,years:25,avail:0,vat:true,advisor:'מנחם אברמציוב',advPhone:'053-9306472',
+  tracks:[{n:'פריים',p:33,r:5.0},{n:'קבועה לא צמודה',p:34,r:4.8},{n:'משתנה כל 5 צמודה',p:33,r:3.9}],
+  incomes:[{n:'לווה 1',v:14000},{n:'לווה 2',v:11000}],
+  loans:[{n:'הלוואת רכב',v:1200}],
+  expenses:[{n:'הוצאות קבועות',v:3500},{n:'הוצאות מחיה',v:7000}],
+  costs:[{n:'תיווך',v:2,u:'%'},{n:'עורך דין',v:0.5,u:'%'},{n:'שמאי',v:2500,u:'₪'},{n:'ייעוץ משכנתא',v:0,u:'₪'}],
+  stages:PRESETS.used.map(s=>({n:s[0],p:s[1],m:s[2]}))};
+let S=JSON.parse(JSON.stringify(DEF));
+try{const s=JSON.parse(localStorage.getItem('mtgcalc4')||'null');if(s)for(const k in DEF)if(s[k]!=null)S[k]=s[k]}catch(e){}
+const save=()=>{try{localStorage.setItem('mtgcalc4',JSON.stringify(S))}catch(e){}};
+const sum=a=>a.reduce((x,o)=>x+(+o.v||0),0);
 
-try{const s=JSON.parse(localStorage.getItem('mtgcalc3')||'null');if(s){ids.forEach(k=>{if(s[k]!=null&&k!=='name'&&k!=='phone')$(k).value=s[k]});if(s.ptype)ptype=s.ptype;if(s.tracks)tracks=s.tracks}}catch(e){}
+const ROW={
+  incomes:(o,i,l)=>`<div class="row r3"><input class="in" data-l="${l}" data-i="${i}" data-k="n" value="${esc(o.n)}"><div class="inp cur" style="margin:0"><input class="money" data-l="${l}" data-i="${i}" data-k="v" inputmode="numeric" value="${fmt(o.v)}"></div><button class="del" data-del="${l}" data-i="${i}" aria-label="מחק">×</button></div>`,
+  costs:(o,i)=>`<div class="row r4"><input class="in" data-l="costs" data-i="${i}" data-k="n" value="${esc(o.n)}"><input class="in" data-l="costs" data-i="${i}" data-k="v" inputmode="decimal" value="${o.u==='%'?o.v:fmt(o.v)}"><button class="unit" data-unit="${i}">${o.u}</button><button class="del" data-del="costs" data-i="${i}" aria-label="מחק">×</button></div>`,
+  stages:(o,i)=>`<div class="row rs"><input class="in" data-l="stages" data-i="${i}" data-k="n" value="${esc(o.n)}"><input class="in" data-l="stages" data-i="${i}" data-k="p" inputmode="decimal" value="${o.p}"><input class="in" data-l="stages" data-i="${i}" data-k="m" inputmode="numeric" value="${o.m}"><button class="del" data-del="stages" data-i="${i}" aria-label="מחק">×</button></div>`,
+  tracks:(o,i)=>{const t=tinfo(o.n);const opts=TYPES.map(x=>`<option${x[0]===o.n?' selected':''}>${esc(x[0])}</option>`).join('')+(TYPES.some(x=>x[0]===o.n)?'':`<option selected>${esc(o.n)}</option>`);
+    return `<div class="trk" style="--c:${COLORS[i%COLORS.length]}"><div class="hd"><select class="in" data-l="tracks" data-i="${i}" data-k="n">${opts}</select><button class="del" data-del="tracks" data-i="${i}" aria-label="מחק מסלול">×</button></div>
+    <div class="g2"><label class="f">אחוז מהמשכנתא<div class="inp cur pc"><input data-l="tracks" data-i="${i}" data-k="p" inputmode="decimal" value="${o.p}"></div></label>
+    <label class="f">ריבית שנתית<div class="inp cur pc"><input data-l="tracks" data-i="${i}" data-k="r" inputmode="decimal" value="${o.r}"></div></label></div>
+    <div class="pay"><span class="tag">${t.fixed?'קבועה':'משתנה'} · ${t.idx?'צמודה':'לא צמודה'}</span> <span id="tp${i}"></span></div></div>`}
+};
+ROW.loans=ROW.incomes;ROW.expenses=ROW.incomes;
+function drawList(l){const el=document.querySelector(`[data-list="${l}"]`);if(el)el.innerHTML=S[l].map((o,i)=>ROW[l](o,i,l)).join('')}
+const LISTS=['incomes','loans','expenses','costs','stages','tracks'];
 
-function drawTracks(){
-  $('tracks').innerHTML=tracks.map((t,i)=>`<div class="trk" style="--c:${COLORS[i]}">
-    <div class="hd"><b>${esc(t.n)}</b><span>${t.fixed?'ריבית קבועה':'ריבית משתנה'}</span></div>
-    <div class="g2">
-      <label class="f">אחוז מהמשכנתא<div class="inp cur pc"><input inputmode="decimal" data-i="${i}" data-k="p" value="${t.p}"></div></label>
-      <label class="f">ריבית שנתית<div class="inp cur pc"><input inputmode="decimal" data-i="${i}" data-k="r" value="${t.r}"></div></label>
-    </div>
-    <div class="pay" id="tp${i}"></div></div>`).join('');
-}
+function taxCalc(v,inv){const B=inv?TAX2:TAX1;let lo=0,t=0;const parts=[];for(const [hi,r] of B){if(v<=lo)break;const part=Math.min(v,hi)-lo;const a=part*r/100;parts.push({lo,hi:Math.min(v,hi),r,a});t+=a;lo=hi}return{t,parts}}
 
 function calc(){
-  const value=num('value'),equity=num('equity'),years=Math.max(1,num('years'));
-  const loan=Math.max(0,value-equity);
-  const income=num('inc1')+num('inc2')+num('inc3');
-  const loans=num('loans'),exp=num('fixed')+num('living')+num('other');
-  const mixSum=tracks.reduce((a,t)=>a+(+t.p||0),0);
-  const tr=tracks.map(t=>{const amt=loan*(+t.p||0)/(mixSum||100);return{...t,amt,pay:pmt(amt,+t.r||0,years)}});
+  const value=S.value,years=Math.max(1,S.years||1),ltv=S.ltv;
+  const loan=Math.max(0,value*ltv/100),equity=value-loan;
+  const income=sum(S.incomes),loans=sum(S.loans),exp=sum(S.expenses);
+  const mixSum=S.tracks.reduce((a,t)=>a+(+t.p||0),0);
+  const tr=S.tracks.map(t=>{const amt=loan*(+t.p||0)/(mixSum||100);return{...t,...tinfo(t.n),amt,pay:pmt(amt,+t.r||0,years)}});
   const pay=tr.reduce((a,t)=>a+t.pay,0);
   const avgRate=loan?tr.reduce((a,t)=>a+t.amt*(+t.r||0),0)/loan:0;
-  const ratioM=income?pay/income*100:0, ratio=income?(pay+loans)/income*100:0, ratioAll=ratio;
-  const ltv=value?loan/value*100:0, ltvMax=LTV[ptype];
-  const fixedShare=mixSum?tracks.filter(t=>t.fixed).reduce((a,t)=>a+(+t.p||0),0)/mixSum*100:0;
-  const target=40;
-  const maxPay=Math.max(0,income*target/100-loans);
+  const ratio=income?(pay+loans)/income*100:0;
+  const ltvMax=LTV[S.ptype];
+  const fixedShare=mixSum?tr.filter(t=>t.fixed).reduce((a,t)=>a+(+t.p||0),0)/mixSum*100:0;
+  const idxShare=mixSum?tr.filter(t=>t.idx).reduce((a,t)=>a+(+t.p||0),0)/mixSum*100:0;
+  const tax=taxCalc(value,S.ptype==='invest');
+  const cs=S.costs.map(c=>{const base=c.u==='%'?value*(+c.v||0)/100:(+c.v||0);return{n:c.n,a:S.vat?base*1.18:base}});
+  const costsTot=cs.reduce((a,c)=>a+c.a,0);
+  const cash=equity+tax.t+costsTot;
+  let eqLeft=equity,drawn=0;const stSum=S.stages.reduce((a,s)=>a+(+s.p||0),0);
+  const st=S.stages.map(s=>{const amt=value*(+s.p||0)/100,fe=Math.min(amt,Math.max(0,eqLeft));eqLeft-=fe;const fm=amt-fe;drawn+=fm;return{n:s.n,p:+s.p||0,m:+s.m||0,amt,fe,fm,drawn,payAfter:loan?pay*Math.min(drawn,loan)/loan:0}});
+  const target=40,maxPay=Math.max(0,income*target/100-loans);
   const maxLoanInc=pv(maxPay,avgRate||5,years);
-  const maxLoanLtv=equity*ltvMax/(100-ltvMax);
+  const eqBase=S.avail>0?Math.max(0,S.avail-tax.t-costsTot):equity;
+  const maxLoanLtv=eqBase*ltvMax/(100-ltvMax);
   const maxLoan=Math.min(maxLoanInc,maxLoanLtv);
   const free=income-pay-loans-exp;
   const checks=[
-    {ok:ltv<=ltvMax,t:`אחוז מימון ${pct(ltv)} (מקסימום ל${PT[ptype]}: ${ltvMax}%)`},
+    {ok:ltv<=ltvMax,t:`אחוז מימון ${pct(ltv)} (מקסימום ל${PT[S.ptype]}: ${ltvMax}%)`},
     {ok:ratio<=38,soft:ratio<=40,t:`יחס החזר ${pct(ratio)} כולל הלוואות (הבנקים: עד 38%–40%)`},
     {ok:fixedShare>=33.3,t:`ריבית קבועה ${pct(fixedShare)} מהתמהיל (מינימום שליש)`},
     {ok:years<=30,t:`תקופה ${years} שנים (מקסימום 30)`},
     {ok:free>0,t:`נשאר בסוף החודש: ${ils(free)}`},
     {ok:Math.abs(mixSum-100)<0.5,soft:true,t:`סך התמהיל ${pct(mixSum)} (צריך 100%)`}
   ];
-  const hard=checks.filter(c=>!c.ok&&!c.soft).length, soft=checks.filter(c=>!c.ok&&c.soft).length;
+  if(S.avail>0)checks.push({ok:S.avail>=cash,t:`הון עצמי ${ils(S.avail)} מול נדרש ${ils(cash)} (כולל מס ועלויות)`});
+  if(S.stages.length)checks.push({ok:Math.abs(stSum-100)<0.5,soft:true,t:`תשלומי החוזה מסתכמים ב-${pct(stSum)} (צריך 100%)`});
+  const hard=checks.filter(c=>!c.ok&&!c.soft).length,soft=checks.filter(c=>!c.ok&&c.soft).length;
   const verdict=hard?{c:'bad',s:'לא ישים',t:'לא עומד בתנאים – צריך לשנות פרמטרים'}:soft?{c:'warn',s:'גבולי',t:'גבולי – כדאי לבדוק מול הבנק'}:{c:'good',s:'ישים',t:'נראה ישים – עומד בתנאים'};
-  return{value,equity,years,loan,income,loans,exp,tr,pay,avgRate,ratio,ratioM,ratioAll,ltv,ltvMax,fixedShare,target,maxPay,maxLoan,maxLoanInc,maxLoanLtv,free,checks,verdict,mixSum};
+  return{value,equity,years,loan,ltv,income,loans,exp,tr,pay,avgRate,ratio,ltvMax,fixedShare,idxShare,tax,cs,costsTot,cash,st,stSum,maxPay,maxLoan,maxLoanInc,maxLoanLtv,eqBase,free,checks,verdict,mixSum};
 }
 
-function message(d){
-  const n=$('name').value.trim(), adv=$('advisor').value.trim();
-  const L=[];
-  L.push(`שלום${n?' '+n:''} 👋`,'להלן סיכום בדיקת המשכנתא שלך:','');
-  L.push('🏠 *פרטי העסקה*',`שווי נכס: ${ils(d.value)}`,`הון עצמי: ${ils(d.equity)}`,`סכום משכנתא: ${ils(d.loan)} (מימון ${pct(d.ltv)})`,`תקופה: ${d.years} שנים`,'');
-  L.push('📊 *תמהיל מוצע*');
-  d.tr.forEach(t=>L.push(`• ${t.n} – ${t.p}% | ${ils(t.amt)} | ריבית ${t.r}% | החזר ${ils(t.pay)}`));
-  L.push(`ריבית משוקללת: ${pct(d.avgRate)}`,'');
-  L.push(`💰 *החזר חודשי משוער: ${ils(d.pay)}*`,'');
-  L.push('📈 *תקציב חודשי*',`הכנסה נטו: ${ils(d.income)}`,`יחס החזר: ${pct(d.ratio)}`,`הוצאות והלוואות: ${ils(d.exp+d.loans)}`,`הכנסה פנויה אחרי משכנתא: ${ils(d.free)}`,'');
-  L.push('📅 *החזר לפי תקופות* (בריבית המשוקללת)');
-  [15,20,25,30].forEach(y=>L.push(`${y} שנה – ${ils(pmt(d.loan,d.avgRate,y))}`));
-  L.push('',`✅ *בדיקת התכנות:* ${d.verdict.t}`,`משכנתא מקסימלית לפי ההכנסה והמימון: ${ils(d.maxLoan)}`,`מחיר דירה מקסימלי משוער: ${ils(d.equity+d.maxLoan)}`,'');
-  L.push('_החישוב הינו הערכה בלבד ואינו מהווה אישור עקרוני או התחייבות. הריביות בפועל נקבעות ע"י הבנק._');
-  L.push('','בברכה,',adv||'מנחם אברמציוב');if($('advPhone').value.trim())L.push('📞 '+$('advPhone').value.trim());L.push('*משכנתק* – מתקתקים לכם את המשכנתא');
-  return L.join('\n');
-}
-
-
-const isIdx=t=>/צמוד/.test(t.n)&&!/לא צמוד/.test(t.n);
 function insights(d){
   const I=[],n=d.years*12;
   if(d.ratio<=30)I.push(`יחס ההחזר (${pct(d.ratio)}) נמוך ונוח – נתון מצוין מול הבנקים.`);
@@ -369,10 +429,10 @@ function insights(d){
   else if(d.years>10){const y2=d.years-5,p2=pmt(d.loan,d.avgRate,y2),save=d.pay*n-p2*y2*12;I.push(`קיצור התקופה ל-${y2} שנה יעלה את ההחזר ל-${ils(p2)} אך יחסוך כ-${ils(save)} בריבית לאורך הדרך.`)}
   I.push(`כל עלייה של 0.5% בריבית מוסיפה כ-${ils(pmt(d.loan,d.avgRate+0.5,d.years)-d.pay)} להחזר החודשי.`);
   const tot=d.pay*n;I.push(`סך ההחזר לכל התקופה מוערך בכ-${ils(tot)}, מתוכו ריבית של כ-${ils(tot-d.loan)} (לפני הצמדה למדד).`);
-  const idx=d.mixSum?d.tr.filter(isIdx).reduce((a,t)=>a+(+t.p||0),0)/d.mixSum*100:0;
-  if(idx>0)I.push(`${pct(idx)} מהתמהיל צמוד למדד – ההחזר והקרן עשויים לעלות עם האינפלציה.`);
-  if(d.ltv<=d.ltvMax-10)I.push(`אחוז המימון (${pct(d.ltv)}) נמוך משמעותית מהמקסימום – לרוב זה מזכה בריביות טובות יותר.`);
-  else if(d.ltv<=d.ltvMax)I.push(`אחוז המימון (${pct(d.ltv)}) קרוב למקסימום המותר – ייתכנו ריביות מעט גבוהות יותר.`);
+  if(d.idxShare>0)I.push(`${pct(d.idxShare)} מהתמהיל צמוד למדד – ההחזר והקרן עשויים לעלות עם האינפלציה.`);
+  if(d.tax.t===0)I.push('העסקה פטורה ממס רכישה (דירה יחידה מתחת לתקרת הפטור).');
+  else I.push(`מס הרכישה הצפוי הוא ${ils(d.tax.t)} – יש לשלם אותו מההון העצמי, בנוסף למקדמה.`);
+  I.push(`סך המזומן שצריך להביא לעסקה: ${ils(d.cash)} (הון עצמי לנכס, מס רכישה ועלויות נלוות).`);
   if(d.free<0)I.push(`לפי ההוצאות שהוצגו נוצר גירעון של ${ils(-d.free)} בחודש – מומלץ לבחון מחדש את התקציב.`);
   else if(d.free<3000)I.push(`נשארת הכנסה פנויה של ${ils(d.free)} בלבד – מומלץ לשמור כרית ביטחון.`);
   else I.push(`נשארת הכנסה פנויה של ${ils(d.free)} בחודש – מרווח ביטחון טוב.`);
@@ -382,32 +442,101 @@ const DIS=['החישוב הינו הערכה ראשונית בלבד, המבוס
 'הריביות המוצגות הן לדוגמה בלבד. הריביות בפועל ייקבעו על ידי הבנק בהתאם לפרופיל הלקוח, הנכס ותנאי השוק במועד החתימה.',
 'במסלולים צמודי מדד, הקרן וההחזר החודשי עשויים לעלות בהתאם לשינויים במדד המחירים לצרכן.',
 'במסלולי ריבית משתנה (כולל פריים), ההחזר החודשי עשוי להשתנות בהתאם לשינויי הריבית במשק.',
-'הסכומים אינם כוללים מס רכישה, שכר טרחת עו"ד, תיווך, שמאות, עמלת פתיחת תיק, ביטוח חיים וביטוח מבנה.',
+'חישוב מס הרכישה לפי מדרגות 2026 ואינו מהווה ייעוץ מס. הסכום הסופי ייקבע על ידי רשות המסים, וזכאות להקלות (משפר דיור, עולה, נכה ועוד) תלויה בתנאים שבחוק.',
+'העלויות הנלוות הן הערכה. מחירי תיווך, עו"ד ושמאות משתנים לפי ההסכם עם כל נותן שירות.',
+'בדירה מקבלן, התשלומים עשויים להיות צמודים למדד תשומות הבנייה, והמשכנתא נמשכת בשלבים לפי התקדמות הבנייה.',
 'פירעון מוקדם של חלק מהמסלולים עשוי להיות כרוך בעמלת פירעון מוקדם.',
 'אישור ההלוואה ותנאיה כפופים לשיקול דעתו הבלעדי של הבנק ולעמידה בהוראות בנק ישראל.'];
 const LOGO='data:image/jpeg;base64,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8PPEfgzQdV8Q+A/DOrX8ml2qvd3+lwTysBCoALupJwBgV6JRXfiMxlVpU6UVblW99zsrY11KcKaVuXrcgs7Oz07T4LDT7SC0tLeNYobeCMRxxIowFVRwABwAOlc0Phd8M11g6svw78JjUDKZzdjSLfzTITkvv2Z3EnOc5rrKK4FOUb2ZyKclswrl9I+Gnw58P6zDq+g+APC+l6hBu8q8sdKggmj3KVba6oCMqSDg8gkd66iihTlFNJ7iUmtEzmta+HXw+8Saq2qeIvAvhrV75lCNdahpkFxKVHQF3UnA7DNTax4F8EeIrOxtPEHg7QNVt7BDHZxX+nwzpbKQoKxh1IQEIowMfdHoK36KftZq2r0K9pLTXYydB8LeGfC1pJa+GPDuk6LBIdzxabaR2ysfUhAATya1qKKltyd2S227sKKKKQgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA/9k=';
 function report(d){
-  const n=esc($('name').value.trim()),adv=esc($('advisor').value.trim()||'מנחם אברמציוב'),ap=esc($('advPhone').value.trim());
+  const n=esc($('name').value.trim()),adv=esc(S.advisor||'מנחם אברמציוב'),ap=esc(S.advPhone||'');
   const ln=(a,b)=>`<div class="ln"><span>${a}</span><b>${b}</b></div>`;
   return `<div class="rh"><img src="${LOGO}" alt="משכנתק"></div><div class="gl"></div>
   <div class="rt">סיכום בדיקת משכנתא<small>${n?'עבור '+n+' · ':''}${new Date().toLocaleDateString('he-IL')}</small></div>
   <div class="rb"><div><div style="font-size:12px;color:#6f5a7a">החזר חודשי משוער</div><div class="v">${ils(d.pay)}</div><span class="st ${d.verdict.c}">${d.verdict.s}</span></div><div class="r">יחס החזר<b>${pct(d.ratio)}</b>ריבית משוקללת<b>${pct(d.avgRate)}</b></div></div>
-  <h3>פרטי העסקה</h3>${ln('שווי הנכס',ils(d.value))}${ln('הון עצמי',ils(d.equity))}${ln('סכום המשכנתא',ils(d.loan))}${ln('אחוז מימון',pct(d.ltv))}${ln('תקופה',d.years+' שנים')}
-  <h3>תמהיל מוצע</h3><div class="mb">${d.tr.map((t,i)=>`<i style="width:${(+t.p||0)/(d.mixSum||100)*100}%;background:${COLORS[i]}"></i>`).join('')}</div>
-  ${d.tr.map((t,i)=>`<div class="ln"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${COLORS[i]};margin-inline-end:6px"></i>${esc(t.n)} · ${t.p}% · ${t.r}%</span><b>${ils(t.pay)}</b></div>`).join('')}
-  <h3>תקציב חודשי</h3>${ln('הכנסה נטו',ils(d.income))}${ln('החזר משכנתא',ils(-d.pay))}${ln('הלוואות והוצאות',ils(-(d.loans+d.exp)))}${ln('<b>נשאר בסוף החודש</b>',`<span style="color:${d.free<0?'#b0270f':'#0b6b70'}">${ils(d.free)}</span>`)}
+  <h3>פרטי העסקה</h3>${ln('מחיר הנכס',ils(d.value))}${ln('אחוז מימון',pct(d.ltv))}${ln('סכום המשכנתא',ils(d.loan))}${ln('הון עצמי לנכס',ils(d.equity))}${ln('סוג רוכש',PT[S.ptype])}${ln('תקופה',d.years+' שנים')}
+  <h3>עלויות העסקה</h3>${ln('מס רכישה',ils(d.tax.t))}${d.cs.filter(c=>c.a>0).map(c=>ln(esc(c.n)+(S.vat?' (כולל מע"מ)':''),ils(c.a))).join('')}
+  <div class="mx"><span>סה"כ מזומן נדרש לעסקה</span><b>${ils(d.cash)}</b><span>הון עצמי ${ils(d.equity)} + מס ${ils(d.tax.t)} + עלויות ${ils(d.costsTot)}</span></div>
+  ${d.st.length?`<h3>תשלומים לפי החוזה</h3>${d.st.map(s=>`<div class="ln"><span>${esc(s.n)} · ${s.p}%${s.m?' · חודש '+s.m:''}<br><small style="color:#6f5a7a">הון עצמי ${ils(s.fe)} · משכנתא ${ils(s.fm)}</small></span><b>${ils(s.amt)}<br><small style="color:#6f5a7a;font-weight:500">החזר ${ils(s.payAfter)}</small></b></div>`).join('')}`:''}
+  <h3>תמהיל מוצע</h3><div class="mb">${d.tr.map((t,i)=>`<i style="width:${(+t.p||0)/(d.mixSum||100)*100}%;background:${COLORS[i%COLORS.length]}"></i>`).join('')}</div>
+  ${d.tr.map((t,i)=>`<div class="ln"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${COLORS[i%COLORS.length]};margin-inline-end:6px"></i>${esc(t.n)} · ${t.p}% · ${t.r}%</span><b>${ils(t.pay)}</b></div>`).join('')}
+  <h3>תקציב חודשי</h3>${S.incomes.filter(o=>o.v).map(o=>ln(esc(o.n),ils(o.v))).join('')}${ln('החזר משכנתא',ils(-d.pay))}${S.loans.filter(o=>o.v).map(o=>ln(esc(o.n),ils(-o.v))).join('')}${S.expenses.filter(o=>o.v).map(o=>ln(esc(o.n),ils(-o.v))).join('')}${ln('<b>נשאר בסוף החודש</b>',`<span style="color:${d.free<0?'#b0270f':'#0b6b70'}">${ils(d.free)}</span>`)}
   <h3>החזר לפי תקופה</h3><div class="tl">${[15,20,25,30].map(y=>`<div class="${y===d.years?'on':''}">${y} שנה<b>${ils(pmt(d.loan,d.avgRate,y))}</b></div>`).join('')}</div>
-  <div class="mx"><span>מחיר דירה מקסימלי משוער</span><b>${ils(d.equity+d.maxLoan)}</b><span>משכנתא אפשרית עד ${ils(d.maxLoan)}</span></div>
   <h3>תובנות</h3><ul>${insights(d).map(x=>`<li>${x}</li>`).join('')}</ul>
   <div class="dis"><b>סייגים והבהרות</b>${DIS.map(x=>`<p>• ${x}</p>`).join('')}</div>
   <div class="sig">בברכה,<br><b>${adv}</b>${ap?`<span style="color:#fff;direction:ltr;text-align:right">${ap}</span>`:''}<span>יוצא ע"י משכנתק – מתקתקים לכם את המשכנתא</span></div>`;
 }
-let h2c=null;
-const loadH2C=()=>h2c||(h2c=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=()=>ok(window.html2canvas);s.onerror=no;document.head.appendChild(s)}));
 function reportDoc(d){
   const nm=esc($('name').value.trim());
   return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>משכנתק – סיכום משכנתא${nm?' – '+nm:''}</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><style>body{margin:0;background:#f6f0f8;font-family:Heebo,Arial,sans-serif;padding:14px}${$('repcss').textContent}.rep{max-width:600px;margin:0 auto;font-size:15px;box-shadow:0 6px 24px rgba(85,4,113,.12)}.rep .dis{font-size:12px}.rep .tl div{font-size:12px}.rep .tl b{font-size:14px}</style></head><body><div class="rep">${report(d)}</div></body></html>`;
 }
+
+function message(d){
+  const n=$('name').value.trim(),L=[];
+  L.push(`שלום${n?' '+n:''} 👋`,'להלן סיכום בדיקת המשכנתא שלך:','');
+  L.push('🏠 *פרטי העסקה*',`מחיר הנכס: ${ils(d.value)}`,`מימון ${pct(d.ltv)} – משכנתא ${ils(d.loan)}`,`הון עצמי לנכס: ${ils(d.equity)}`,`תקופה: ${d.years} שנים`,'');
+  L.push('🧾 *עלויות העסקה*',`מס רכישה: ${ils(d.tax.t)}`);d.cs.filter(c=>c.a>0).forEach(c=>L.push(`${c.n}: ${ils(c.a)}`));
+  L.push(`*סה"כ מזומן נדרש: ${ils(d.cash)}*`,'');
+  if(d.st.length){L.push('📑 *תשלומים לפי החוזה*');d.st.forEach(s=>L.push(`• ${s.n} (${s.p}%${s.m?', חודש '+s.m:''}) – ${ils(s.amt)} | הון עצמי ${ils(s.fe)} | משכנתא ${ils(s.fm)}`));L.push('')}
+  L.push('📊 *תמהיל מוצע*');d.tr.forEach(t=>L.push(`• ${t.n} – ${t.p}% | ${ils(t.amt)} | ריבית ${t.r}% | החזר ${ils(t.pay)}`));
+  L.push(`ריבית משוקללת: ${pct(d.avgRate)}`,'',`💰 *החזר חודשי משוער: ${ils(d.pay)}*`,'');
+  L.push('📈 *תקציב חודשי*',`הכנסות נטו: ${ils(d.income)}`,`יחס החזר: ${pct(d.ratio)}`,`הוצאות והלוואות: ${ils(d.exp+d.loans)}`,`הכנסה פנויה אחרי משכנתא: ${ils(d.free)}`,'');
+  L.push('📅 *החזר לפי תקופות*');[15,20,25,30].forEach(y=>L.push(`${y} שנה – ${ils(pmt(d.loan,d.avgRate,y))}`));
+  L.push('',`✅ *בדיקת התכנות:* ${d.verdict.t}`,'','_החישוב הינו הערכה בלבד ואינו מהווה אישור עקרוני או התחייבות. הריביות ומס הרכישה בפועל ייקבעו ע"י הבנק ורשות המסים._');
+  L.push('','בברכה,',S.advisor||'מנחם אברמציוב');if(S.advPhone)L.push('📞 '+S.advPhone);L.push('*משכנתק* – מתקתקים לכם את המשכנתא');
+  return L.join('\n');
+}
+
+function render(){
+  const d=calc();
+  $('yearsV').textContent=d.years;
+  $('hPay').textContent=ils(d.pay);
+  $('hRatio').textContent=pct(d.ratio);
+  $('hRatio').style.color=d.ratio>40?'#ff8a73':d.ratio>38?'#ffd24d':'#fff';
+  $('pin').style.right=Math.min(100,d.ratio/60*100)+'%';
+  $('hLoan').textContent=ils(d.loan);
+  $('hLtv').textContent=pct(d.ltv);$('hLtv').className=d.ltv>d.ltvMax?'bad':'';
+  $('hFree').textContent=ils(d.free);$('hFree').className=d.free<0?'bad':'';
+  $('hBadge').className='badge '+d.verdict.c;$('hBadge').textContent=d.verdict.s;
+  $('dEq').textContent=ils(d.equity);$('dLoan').textContent=ils(d.loan);
+  $('ltvWarn').innerHTML=d.ltv>d.ltvMax?`<span class="bad">מעל המימון המקסימלי ל${PT[S.ptype]} (${d.ltvMax}%)</span>`:`מקסימום ל${PT[S.ptype]}: ${d.ltvMax}%`;
+  document.querySelectorAll('#ltvChips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ltv===S.ltv));
+  document.querySelectorAll('#ptype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.ptype));
+  // tax
+  $('taxBox').innerHTML=`<div class="note" style="margin:0 0 6px">לפי מדרגות 2026 · ${S.ptype==='invest'?'דירה נוספת':'דירה יחידה'}${S.ptype==='improve'?' (בתנאי מכירת הדירה הקודמת בזמן)':''}</div>`+
+    d.tax.parts.map(p=>`<div class="sum"><span>${p.r}% על ${ils(p.lo)}–${ils(p.hi)}</span><b>${ils(p.a)}</b></div>`).join('')+`<div class="total"><span>מס רכישה</span><b>${ils(d.tax.t)}</b></div>`;
+  $('costsTot').textContent=ils(d.costsTot);
+  $('cashBox').innerHTML=`<div class="sum"><span>הון עצמי לנכס (${pct(100-d.ltv)})</span><b>${ils(d.equity)}</b></div><div class="sum"><span>מס רכישה</span><b>${ils(d.tax.t)}</b></div><div class="sum"><span>עלויות נוספות</span><b>${ils(d.costsTot)}</b></div>
+    <div class="split"><div class="hl" style="grid-column:1/-1">סה"כ מזומן נדרש<b>${ils(d.cash)}</b></div></div>`+
+    (S.avail>0?`<p class="note ${S.avail>=d.cash?'good':'bad'}" style="font-weight:700">${S.avail>=d.cash?'ההון של הלקוח מספיק – נשאר '+ils(S.avail-d.cash):'חסרים ללקוח '+ils(d.cash-S.avail)}</p>`:'');
+  $('stagesOut').innerHTML=d.st.map(s=>`<div class="stg"><div class="a"><span>${esc(s.n)} · ${s.p}%${s.m?' · חודש '+s.m:''}</span><b>${ils(s.amt)}</b></div>מהון עצמי ${ils(s.fe)} · מהמשכנתא ${ils(s.fm)}<br>נמשך עד כה ${ils(s.drawn)} · החזר חודשי ${ils(s.payAfter)}</div>`).join('')+
+    (Math.abs(d.stSum-100)>=0.5&&d.st.length?`<p class="note bad">סך התשלומים ${pct(d.stSum)} – צריך להגיע ל-100%</p>`:'');
+  d.tr.forEach((t,i)=>{const e=$('tp'+i);if(e)e.innerHTML=`סכום <b>${ils(t.amt)}</b> · החזר <b>${ils(t.pay)}</b>`});
+  $('mixbar').innerHTML=d.tr.map((t,i)=>`<i style="width:${(+t.p||0)/(d.mixSum||100)*100}%;background:${COLORS[i%COLORS.length]}"></i>`).join('');
+  $('mixNote').innerHTML=`<div class="sum"><span>סה"כ תמהיל</span><b class="${Math.abs(d.mixSum-100)<0.5?'good':'bad'}">${pct(d.mixSum)}</b></div><div class="sum"><span>ריבית קבועה (חובה שליש)</span><b class="${d.fixedShare>=33.3?'good':'bad'}">${pct(d.fixedShare)}</b></div><div class="sum"><span>ריבית משוקללת</span><b>${pct(d.avgRate)}</b></div>`;
+  const rows=[['הכנסות נטו',d.income],['החזר משכנתא',-d.pay],['הלוואות קיימות',-d.loans],['הוצאות',-d.exp]];
+  $('budgetSum').innerHTML='<h2>הכנסות מול הוצאות</h2>'+rows.map(r=>`<div class="sum"><span>${r[0]}</span><b>${ils(r[1])}</b></div>`).join('')+`<div class="total"><span>נשאר בסוף החודש</span><b class="${d.free<0?'bad':'good'}">${ils(d.free)}</b></div><p class="note">יחס החזר (משכנתא + הלוואות): ${pct(d.ratio)}</p>`;
+  $('yl').innerHTML=[15,20,25,30].map(y=>`<div class="${y===d.years?'on':''}">${y} שנה<b>${ils(pmt(d.loan,d.avgRate,y))}</b></div>`).join('');
+  $('ylNote').textContent=`על ${ils(d.loan)} בריבית משוקללת ${pct(d.avgRate)}`;
+  const rates=[3.5,4,4.5,5,5.5,6],ty=[10,15,20,25,30];
+  const nr=rates.reduce((a,r)=>Math.abs(r-d.avgRate)<Math.abs(a-d.avgRate)?r:a,rates[0]);
+  const ny=ty.reduce((a,v)=>Math.abs(v-d.years)<Math.abs(a-d.years)?v:a,ty[0]);
+  $('tbl').innerHTML='<tr><th>שנים</th>'+rates.map(r=>`<th>${r}%</th>`).join('')+'</tr>'+ty.map(y=>`<tr><td>${y}</td>`+rates.map(r=>`<td class="${r===nr&&y===ny?'hit':''}">${ils(pmt(d.loan,r,y))}</td>`).join('')+'</tr>').join('');
+  $('feasCard').innerHTML=`<h2>בדיקת התכנות</h2>`+d.checks.map(c=>{const k=c.ok?'good':c.soft?'warn':'bad';return`<div class="ck"><span class="dot ${k}">${c.ok?'✓':'!'}</span><span>${c.t}</span></div>`}).join('')+
+    `<div class="maxp"><span>מחיר דירה מקסימלי משוער</span><b>${ils(d.eqBase+d.maxLoan)}</b><span>משכנתא עד ${ils(d.maxLoan)} · החזר עד ${ils(d.maxPay)} (40% מההכנסה)</span></div>
+    <p class="note">לפי הכנסה: ${ils(d.maxLoanInc)} · לפי הון עצמי: ${ils(d.maxLoanLtv)}.${S.avail>0?' ההון חושב אחרי מס רכישה ועלויות (בקירוב).':' מלא "הון עצמי שיש ללקוח" לחישוב מדויק יותר.'}</p>`;
+  $('report').innerHTML=report(d);
+  const msg=message(d);$('preview').textContent=msg;
+  $('waClient').href=`https://wa.me/${intlPhone($('phone').value)}?text=${encodeURIComponent(msg)}`;
+  const lead=`ליד חדש 🔔\nשם: ${$('name').value.trim()||'-'}\nטלפון: ${$('phone').value.trim()||'-'}\nנכס: ${ils(d.value)} · מימון ${pct(d.ltv)}\nמשכנתא: ${ils(d.loan)} · ${d.years} שנים\nהחזר: ${ils(d.pay)} · יחס החזר ${pct(d.ratio)}\nמזומן נדרש: ${ils(d.cash)}\nסטטוס: ${d.verdict.t}`;
+  $('waMe').href=`https://wa.me/972539306472?text=${encodeURIComponent(lead)}`;
+  save();
+  return msg;
+}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function show(t){document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t);$('fab').style.display=t==='feas'?'none':'';window.scrollTo(0,0)}
+
 async function shareReport(){
   show('feas');
   const d=calc(),nm=$('name').value.trim()||'לקוח',ph=intlPhone($('phone').value);
@@ -417,16 +546,17 @@ async function shareReport(){
   try{const f=new File([html],fn,{type:'text/html'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   toast('שליחת קובץ HTML זמינה באפליקציה – שולח כתמונה');shareImage();
 }
+let h2c=null;
+const loadH2C=()=>h2c||(h2c=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=()=>ok(window.html2canvas);s.onerror=no;document.head.appendChild(s)}));
 async function shareImage(){
   show('feas');toast('מכין את הדוח…');
   try{
-    const H=await loadH2C();const el=$('report');
-    const c=await H(el,{scale:3,backgroundColor:'#ffffff'});
-    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const H=await loadH2C();const c=await H($('report'),{scale:3,backgroundColor:'#ffffff'});
     const nm=$('name').value.trim()||'לקוח';
-    const file=new File([blob],`משכנתק - ${nm}.png`,{type:'image/png'});
     const txt=`שלום ${nm}, מצורף סיכום בדיקת המשכנתא שלך 🏠\nמשכנתק – מתקתקים לכם את המשכנתא`;
     if(window.Android&&Android.shareImage){Android.shareImage(c.toDataURL('image/png').split(',')[1],`משכנתק - ${nm}.png`,txt,intlPhone($('phone').value));return}
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],`משכנתק - ${nm}.png`,{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
     $('ovImg').src=URL.createObjectURL(blob);
     $('ovWa').href=`https://wa.me/${intlPhone($('phone').value)}?text=${encodeURIComponent(txt)}`;
@@ -434,65 +564,39 @@ async function shareImage(){
   }catch(e){toast('לא הצלחתי ליצור את הדוח')}
 }
 
-function render(){
-  const d=calc();
-  $('yearsV').textContent=d.years;
-  $('hPay').textContent=ils(d.pay);
-  $('hRatio').textContent=pct(d.ratio);
-  $('hRatio').style.color=d.ratio>40?'#ff8a73':d.ratio>38?'#ffb37a':'#fff';
-  $('pin').style.right=Math.min(100,d.ratio/60*100)+'%';
-  $('hLoan').textContent=ils(d.loan);
-  $('hLtv').textContent=pct(d.ltv);$('hLtv').className=d.ltv>d.ltvMax?'bad':'';
-  $('hFree').textContent=ils(d.free);$('hFree').className=d.free<0?'bad':'';
-  $('hBadge').className='badge '+d.verdict.c;$('hBadge').textContent=d.verdict.s;
-  d.tr.forEach((t,i)=>{const e=$('tp'+i);if(e)e.innerHTML=`סכום <b>${ils(t.amt)}</b> · החזר <b>${ils(t.pay)}</b> לחודש`});
-  $('mixbar').innerHTML=d.tr.map((t,i)=>`<i style="width:${(+t.p||0)/(d.mixSum||100)*100}%;background:${COLORS[i]}"></i>`).join('');
-  $('mixNote').innerHTML=`<div class="sum"><span>סה"כ תמהיל</span><b class="${Math.abs(d.mixSum-100)<0.5?'good':'bad'}">${pct(d.mixSum)}</b></div><div class="sum"><span>ריבית קבועה (חובה שליש)</span><b class="${d.fixedShare>=33.3?'good':'bad'}">${pct(d.fixedShare)}</b></div><div class="sum"><span>ריבית משוקללת</span><b>${pct(d.avgRate)}</b></div>`;
-  const rows=[['הכנסה נטו',d.income],['החזר משכנתא',-d.pay],['הלוואות קיימות',-d.loans],['הוצאות',-d.exp]];
-  $('budgetSum').innerHTML='<h2>הכנסות מול הוצאות</h2>'+rows.map(r=>`<div class="sum"><span>${r[0]}</span><b>${ils(r[1])}</b></div>`).join('')+`<div class="total"><span>נשאר בסוף החודש</span><b class="${d.free<0?'bad':'good'}">${ils(d.free)}</b></div><p class="note">יחס החזר משכנתא ${pct(d.ratio)} · כולל הלוואות ${pct(d.ratioAll)}</p>`;
-  const yrs=[15,20,25,30];
-  $('yl').innerHTML=yrs.map(y=>`<div class="${y===d.years?'on':''}">${y} שנה<b>${ils(pmt(d.loan,d.avgRate,y))}</b></div>`).join('');
-  $('ylNote').textContent=`על ${ils(d.loan)} בריבית משוקללת ${pct(d.avgRate)}`;
-  const rates=[3.5,4,4.5,5,5.5,6],ty=[10,15,20,25,30];
-  const nr=rates.reduce((a,r)=>Math.abs(r-d.avgRate)<Math.abs(a-d.avgRate)?r:a,rates[0]);
-  const ny=ty.reduce((a,v)=>Math.abs(v-d.years)<Math.abs(a-d.years)?v:a,ty[0]);
-  $('tbl').innerHTML='<tr><th>שנים</th>'+rates.map(r=>`<th>${r}%</th>`).join('')+'</tr>'+ty.map(y=>`<tr><td>${y}</td>`+rates.map(r=>`<td class="${r===nr&&y===ny?'hit':''}">${ils(pmt(d.loan,r,y))}</td>`).join('')+'</tr>').join('');
-  $('feasCard').innerHTML=`<h2>בדיקת התכנות</h2>`+
-    d.checks.map(c=>{const k=c.ok?'good':c.soft?'warn':'bad';return`<div class="chk"><span class="dot ${k}">${c.ok?'✓':'!'}</span><span>${c.t}</span></div>`}).join('')+
-    `<div class="maxp"><span>מחיר דירה מקסימלי משוער</span><b>${ils(d.equity+d.maxLoan)}</b>
-    <span>משכנתא עד ${ils(d.maxLoan)} · החזר עד ${ils(d.maxPay)} (40% מההכנסה)</span></div>
-    <p class="note">לפי הכנסה: ${ils(d.maxLoanInc)} · לפי הון עצמי: ${ils(d.maxLoanLtv)}. לא כולל מס רכישה, עו"ד ותיווך.</p>`;
-  $('report').innerHTML=report(d);
-  const msg=message(d);
-  $('preview').textContent=msg;
-  const wa=`https://wa.me/${intlPhone($('phone').value)}?text=${encodeURIComponent(msg)}`;
-  $('waClient').href=wa;
-  const lead=`ליד חדש 🔔\nשם: ${$('name').value.trim()||'-'}\nטלפון: ${$('phone').value.trim()||'-'}\nנכס: ${ils(d.value)} · הון עצמי: ${ils(d.equity)}\nמשכנתא: ${ils(d.loan)} · ${d.years} שנים\nהחזר: ${ils(d.pay)} · יחס החזר ${pct(d.ratio)}\nסטטוס: ${d.verdict.t}`;
-  $('waMe').href=`https://wa.me/${ME}?text=${encodeURIComponent(lead)}`;
-  try{const s={ptype,tracks};ids.forEach(k=>s[k]=$(k).value);localStorage.setItem('mtgcalc3',JSON.stringify(s))}catch(e){}
-  return msg;
-}
+// init fields
+document.querySelectorAll('[data-s]').forEach(i=>{const k=i.dataset.s,v=S[k];i.value=i.dataset.t?(v||''):(i.classList.contains('money')?(v?fmt(v):''):v)});
+$('vat').checked=!!S.vat;
+LISTS.forEach(drawList);
 
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
-function show(t){document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t);$('fab').style.display=t==='feas'?'none':'';window.scrollTo(0,0)}
-
-drawTracks();
-document.querySelectorAll('.money').forEach(i=>{i.value=fmt(num(i.id));i.addEventListener('input',()=>{const v=String(i.value).replace(/\D/g,'');i.value=v?fmt(+v):''})});
-document.querySelectorAll('#ptype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ptype));
-ids.forEach(k=>$(k).addEventListener('input',render));
-$('tracks').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null){tracks[t.dataset.i][t.dataset.k]=parseFloat(t.value)||0;render()}});
-$('ptype').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ptype=b.dataset.v;document.querySelectorAll('#ptype button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.classList.contains('money')){const v=String(t.value).replace(/\D/g,'');t.value=v?fmt(+v):''}
+  if(t.dataset.s){S[t.dataset.s]=t.dataset.t?t.value:pn(t.value);render();return}
+  if(t.dataset.l){const o=S[t.dataset.l][+t.dataset.i];o[t.dataset.k]=t.dataset.k==='n'?t.value:pn(t.value);if(t.tagName==='SELECT')drawList('tracks');render();return}
+  if(t.id==='vat'){S.vat=t.checked;render();return}
+  if(t.id==='name'||t.id==='phone')render();
+});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.l){drawList('tracks');render()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;
+  if(b.dataset.add){const l=b.dataset.add;S[l].push({...NEW[l]});drawList(l);render();const ins=document.querySelectorAll(`[data-list="${l}"] [data-k="${l==='tracks'?'p':'n'}"]`);const last=ins[ins.length-1];if(last){last.focus();if(last.select)last.select()}return}
+  if(b.dataset.del){S[b.dataset.del].splice(+b.dataset.i,1);drawList(b.dataset.del);render();return}
+  if(b.dataset.unit!=null){const o=S.costs[+b.dataset.unit];o.u=o.u==='%'?'₪':'%';o.v=0;drawList('costs');render();return}
+  if(b.dataset.preset){S.stages=PRESETS[b.dataset.preset].map(s=>({n:s[0],p:s[1],m:s[2]}));drawList('stages');render();return}
+  if(b.dataset.ltv){S.ltv=+b.dataset.ltv;$('ltvIn').value=S.ltv;render();return}
+  if(b.dataset.v&&b.closest('#ptype')){S.ptype=b.dataset.v;if(S.ltv>LTV[S.ptype]){S.ltv=LTV[S.ptype];$('ltvIn').value=S.ltv}render();return}
+  if(b.dataset.t&&b.closest('#tabs')){show(b.dataset.t);return}
+});
 const guard=e=>{if(intlPhone($('phone').value).length<11){e.preventDefault();toast('הזן טלפון של הלקוח');show('deal');$('phone').focus()}};
 $('waClient').addEventListener('click',guard);
 $('fab').addEventListener('click',e=>{e.preventDefault();shareReport()});
 $('shareRep').addEventListener('click',shareReport);
 $('shareImg').addEventListener('click',shareImage);
 $('ovClose').addEventListener('click',()=>$('ov').hidden=true);
-$('copy').addEventListener('click',async()=>{if(window.Android&&Android.copy){Android.copy(render());toast('ההודעה הועתקה');return}try{await navigator.clipboard.writeText(render());toast('ההודעה הועתקה')}catch(e){toast('לא ניתן להעתיק')}});
+$('copy').addEventListener('click',async()=>{const m=render();if(window.Android&&Android.copy){Android.copy(m);toast('ההודעה הועתקה');return}try{await navigator.clipboard.writeText(m);toast('ההודעה הועתקה')}catch(e){toast('לא ניתן להעתיק')}});
 const hero=$('hero');addEventListener('scroll',()=>{if(scrollY>160)hero.classList.add('mini');else if(scrollY<30)hero.classList.remove('mini')},{passive:true});
 render();
-try{if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>
