@@ -70,7 +70,9 @@ public class MainActivity extends Activity {
         return null;
     }
 
-    private void sendFile(byte[] data, String fileName, String mime, String text, String phone) {
+    private void sendFile(byte[] data, String fileName, String mime, String text, String phone) { sendFile(data, fileName, mime, text, phone, false); }
+
+    private void sendFile(byte[] data, String fileName, String mime, String text, String phone, boolean chooser) {
         try {
             File dir = new File(getCacheDir(), "share");
             dir.mkdirs();
@@ -82,13 +84,14 @@ public class MainActivity extends Activity {
             i.putExtra(Intent.EXTRA_STREAM, uri);
             i.putExtra(Intent.EXTRA_TEXT, text);
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            String wa = waPackage();
+            String wa = chooser ? null : waPackage();
+            if (text == null || text.isEmpty()) i.removeExtra(Intent.EXTRA_TEXT);
             if (wa != null) {
                 i.setPackage(wa);
                 if (phone != null && phone.length() >= 11) i.putExtra("jid", phone + "@s.whatsapp.net");
                 try { startActivity(i); return; } catch (ActivityNotFoundException ignored) { i.setPackage(null); i.removeExtra("jid"); }
             }
-            startActivity(Intent.createChooser(i, "שליחת הדוח"));
+            startActivity(Intent.createChooser(i, chooser ? "שמירה / שיתוף הקובץ" : "שליחת הקובץ"));
         } catch (Exception e) {
             Toast.makeText(this, "שגיאה בשליחת הדוח", Toast.LENGTH_SHORT).show();
         }
@@ -103,6 +106,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void shareFile(String content, String fileName, String mime, String text, String phone) {
             runOnUiThread(() -> sendFile(content.getBytes(StandardCharsets.UTF_8), fileName, mime, text, phone));
+        }
+
+        @JavascriptInterface
+        public void saveFile(String content, String fileName, String mime) {
+            runOnUiThread(() -> sendFile(content.getBytes(StandardCharsets.UTF_8), fileName, mime, "", null, true));
         }
 
         @JavascriptInterface

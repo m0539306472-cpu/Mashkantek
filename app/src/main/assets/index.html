@@ -300,6 +300,11 @@ pre{white-space:pre-wrap;font:14px/1.6 Heebo,Arial;margin:0;background:var(--fld
     <button class="btn sec" id="copy">העתק הודעת טקסט</button>
   </div>
   <div class="card">
+    <h2>הסכם שירות</h2>
+    <p class="note" style="margin:0 0 4px">חוזה ממותג עם פרטי הלקוח ושכר הטרחה, חתימה על המסך, שליחה ושמירה.</p>
+    <button class="btn wa" id="ctrOpen" style="background:linear-gradient(120deg,#550471,#a1006f 55%,#e40066);color:#fff">פתיחת חוזה ללקוח</button>
+  </div>
+  <div class="card">
     <h2>חתימה</h2>
     <div class="g2">
       <label class="f">שם היועץ<div class="inp"><input data-s="advisor" data-t="1"></div></label>
@@ -331,6 +336,93 @@ pre{white-space:pre-wrap;font:14px/1.6 Heebo,Arial;margin:0;background:var(--fld
   <button data-t="feas"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>סיכום</button>
 </div></nav>
 <div class="ov" id="ov" hidden><p>לחיצה ארוכה על התמונה ← שיתוף ← וואטסאפ</p><img id="ovImg" alt="דוח משכנתא"><a class="btn wa" id="ovWa" href="#" target="_blank" rel="noopener">פתח צ'אט עם הלקוח</a><button class="btn sec" id="ovClose" style="background:#fff">סגור</button></div>
+<style id="ctrcss">
+.ctr{background:#fff;color:#1d0a26;border-radius:16px;overflow:hidden;border:1px solid #eadff0;font-size:13.5px;line-height:1.7;font-family:Heebo,Arial,sans-serif}
+.ctr .ch{text-align:center;padding:14px 14px 8px;background:#fff}.ctr .ch img{width:46%;max-width:200px}
+.ctr .gl{height:5px;background:linear-gradient(90deg,#550471,#a1006f 35%,#e40066 65%,#f75b0e)}
+.ctr .cb{padding:14px 16px}
+.ctr h1{font-size:18px;text-align:center;margin:4px 0 2px;color:#550471;line-height:1.3}
+.ctr .c{text-align:center;color:#6f5a7a;margin:0 0 10px;font-size:12.5px}
+.ctr .parties{background:#f9f4fa;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.ctr .parties p{margin:0 0 4px}
+.ctr ol{padding-inline-start:20px;margin:8px 0}.ctr li{margin-bottom:8px}
+.ctr .sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.ctr .sg{border:1px solid #eadff0;border-radius:12px;padding:8px;text-align:center;font-size:12px;color:#6f5a7a}
+.ctr .sg b{display:block;color:#1d0a26;font-size:13px}
+.ctr .sl{min-height:90px;display:flex;align-items:center;justify-content:center;border-bottom:1.5px solid #1d0a26;margin:4px 0 6px}
+.ctr .sigimg{max-height:86px;max-width:100%}
+.ctr .empty{color:#c9b3d1;font-size:12px}
+.ctr .ft{background:linear-gradient(120deg,#550471,#a1006f 45%,#e40066 75%,#f75b0e);color:#fff;text-align:center;padding:10px;font-size:12px}
+.ctr canvas.pad{width:100%;height:90px;touch-action:none;background:#fdfbfe;border-radius:8px;display:block}
+.ctr .clr{font:inherit;font-size:12px;border:0;background:#f3ecf6;border-radius:8px;padding:4px 12px;margin-top:4px;cursor:pointer}
+.act{max-width:640px;margin:14px auto;text-align:center;font-family:Heebo,Arial,sans-serif}
+.act button{width:100%;min-height:54px;border:0;border-radius:16px;background:#25d366;color:#05301a;font:800 16px Heebo,Arial,sans-serif;cursor:pointer}
+.act p{color:#6f5a7a;font-size:14px}
+</style>
+<style>
+.page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;padding-bottom:30px}
+.page[hidden]{display:none}
+.pbar{position:sticky;top:0;z-index:2;background:linear-gradient(135deg,#2a0335,#4a0462 60%,#6d0068);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 16px;font-weight:800;font-size:17px}
+.pbar button{background:none;border:0;color:#fff;font-size:30px;width:44px;height:44px;cursor:pointer;line-height:1}
+.pin2{max-width:560px;margin:auto;padding:14px}
+.padw{position:relative;margin-top:6px}
+canvas.bigpad{width:100%;height:160px;background:#fff;border:1.5px dashed #c9b3d1;border-radius:14px;touch-action:none;display:block}
+.padw .clr{position:absolute;top:8px;left:8px;border:0;background:var(--fld);color:var(--ink);border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer}
+.padw .hint{position:absolute;bottom:8px;right:12px;font-size:12px;color:#b9a3c2;pointer-events:none}
+</style>
+<div class="page" id="ctrPage" hidden>
+  <div class="pbar"><span>הסכם שירות</span><button id="ctrClose" aria-label="סגור">×</button></div>
+  <div class="pin2">
+    <div class="card">
+      <h2>פרטי הלקוח</h2>
+      <div class="g2">
+        <label class="f">שם מלא<div class="inp"><input data-c="name"></div></label>
+        <label class="f">ת.ז.<div class="inp"><input data-c="id" inputmode="numeric"></div></label>
+        <label class="f">טלפון<div class="inp"><input data-c="phone" type="tel" inputmode="tel" dir="ltr" style="text-align:right"></div></label>
+        <label class="f">אימייל<div class="inp"><input data-c="email" type="email" inputmode="email" dir="ltr" style="text-align:right"></div></label>
+      </div>
+      <label class="f" style="margin-top:10px">כתובת<div class="inp"><input data-c="address"></div></label>
+      <label class="chk"><input type="checkbox" id="b2on"> יש לווה נוסף</label>
+      <div class="g2" id="b2box" hidden style="margin-top:8px">
+        <label class="f">שם הלווה הנוסף<div class="inp"><input data-c="b2name"></div></label>
+        <label class="f">ת.ז.<div class="inp"><input data-c="b2id" inputmode="numeric"></div></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>פרטי ההתקשרות</h2>
+      <label class="f">מטרת ההלוואה<div class="inp"><select class="in" data-c="purpose" id="purpose"></select></div></label>
+      <label class="f" id="otherBox" hidden style="margin-top:10px">פירוט המטרה<div class="inp"><input data-c="other"></div></label>
+      <div class="g2" style="margin-top:10px">
+        <label class="f">שכר טרחה שסוכם<div class="inp cur"><input data-c="fee" class="money" inputmode="numeric"></div></label>
+        <label class="f">מתוכו מקדמה<div class="inp cur"><input data-c="adv" class="money" inputmode="numeric" placeholder="0"></div></label>
+      </div>
+      <span class="f" style="margin-top:10px">מע"מ</span>
+      <div class="seg" id="vatSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0"><button data-vat="plus">בתוספת מע"מ</button><button data-vat="incl">כולל מע"מ</button></div>
+      <label class="f" style="margin-top:10px">ת.ז. / מספר עוסק של היועץ<div class="inp"><input data-s="advId" data-t="1" inputmode="numeric"></div></label>
+    </div>
+    <div class="card">
+      <h2>החוזה</h2>
+      <div id="ctrDoc"></div>
+    </div>
+    <div class="card">
+      <h2>חתימות</h2>
+      <span class="f">חתימת הלקוח</span>
+      <div class="padw"><canvas class="bigpad" id="pad1"></canvas><button class="clr" data-clr="pad1">נקה</button><span class="hint">חתמו כאן</span></div>
+      <div id="pad2w" hidden><span class="f" style="display:block;margin-top:12px">חתימת הלווה הנוסף</span>
+      <div class="padw"><canvas class="bigpad" id="pad2"></canvas><button class="clr" data-clr="pad2">נקה</button><span class="hint">חתמו כאן</span></div></div>
+      <span class="f" style="display:block;margin-top:12px">חתימת היועץ (נשמרת לפעם הבאה)</span>
+      <div class="padw"><canvas class="bigpad" id="padA"></canvas><button class="clr" data-clr="padA">נקה</button><span class="hint">חתמו כאן</span></div>
+    </div>
+    <div class="card">
+      <h2>שליחה ושמירה</h2>
+      <button class="btn wa" id="ctrSend">שלח חוזה חתום ללקוח</button>
+      <button class="btn sec" id="ctrRemote">שלח ללקוח לחתימה מרחוק</button>
+      <button class="btn sec" id="ctrSave">שמירה / הורדת הקובץ</button>
+      <p class="note">חתימה מרחוק: הלקוח פותח את הקובץ, חותם עם האצבע, לוחץ "שמירה ושליחה" ושולח לך את הקובץ החתום בוואטסאפ.</p>
+      <p class="note">זהו נוסח כללי לדוגמה. מומלץ שעורך דין יעבור עליו לפני השימוש.</p>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -352,7 +444,7 @@ const TAX1=[[1978745,0],[2347040,3.5],[6055070,5],[20183565,8],[Infinity,10]];
 const TAX2=[[6055070,8],[Infinity,10]];
 const PRESETS={used:[['חתימה',10,0],['תשלום שני',40,2],['מסירה',50,4]],new:[['חתימה',15,0],['שלב שלד',25,12],['שלב טיח',25,24],['מסירה',35,36]]};
 const NEW={incomes:{n:'הכנסה נוספת',v:0},loans:{n:'הלוואה',v:0},expenses:{n:'הוצאה',v:0},costs:{n:'עלות',v:0,u:'₪'},tracks:{n:'קבועה צמודה',p:0,r:3.5},stages:{n:'תשלום',p:0,m:0}};
-const DEF={ptype:'first',value:2000000,ltv:70,years:25,avail:0,vat:true,advisor:'מנחם אברמציוב',advPhone:'053-9306472',
+const DEF={ptype:'first',value:2000000,ltv:70,years:25,avail:0,vat:true,advisor:'מנחם אברמציוב',advPhone:'053-9306472',advId:'',advSig:'',
   tracks:[{n:'פריים',p:33,r:5.0},{n:'קבועה לא צמודה',p:34,r:4.8},{n:'משתנה כל 5 צמודה',p:33,r:3.9}],
   incomes:[{n:'לווה 1',v:14000},{n:'לווה 2',v:11000}],
   loans:[{n:'הלוואת רכב',v:1200}],
@@ -530,7 +622,7 @@ function render(){
   $('waClient').href=`https://wa.me/${intlPhone($('phone').value)}?text=${encodeURIComponent(msg)}`;
   const lead=`ליד חדש 🔔\nשם: ${$('name').value.trim()||'-'}\nטלפון: ${$('phone').value.trim()||'-'}\nנכס: ${ils(d.value)} · מימון ${pct(d.ltv)}\nמשכנתא: ${ils(d.loan)} · ${d.years} שנים\nהחזר: ${ils(d.pay)} · יחס החזר ${pct(d.ratio)}\nמזומן נדרש: ${ils(d.cash)}\nסטטוס: ${d.verdict.t}`;
   $('waMe').href=`https://wa.me/972539306472?text=${encodeURIComponent(lead)}`;
-  save();
+  save();drawCtr();
   return msg;
 }
 
@@ -563,6 +655,116 @@ async function shareImage(){
     $('ov').hidden=false;
   }catch(e){toast('לא הצלחתי ליצור את הדוח')}
 }
+
+// ---------- contract ----------
+const PURPOSES=['רכישת דירה במסגרת "דירה בהנחה" / מחיר למשתכן','רכישת דירה מקבלן','רכישת דירה יד שנייה','מחזור משכנתא קיימת','הלוואה לכל מטרה בשעבוד נכס','בנייה עצמית','אחר'];
+const C={name:'',id:'',phone:'',email:'',address:'',b2name:'',b2id:'',purpose:PURPOSES[2],other:'',fee:'',adv:'',vat:'plus',b2:false};
+const SIG={pad1:'',pad2:''};
+const blank=(v,w)=>v?`<bdi>${esc(v)}</bdi>`:`<span style="color:#c9b3d1">${'_'.repeat(w||12)}</span>`;
+function ctrBody(sig1,sig2,sigA,mode,stamp){
+  const fee=pn(C.fee),adv=Math.min(pn(C.adv),fee);
+  const purpose=C.purpose==='אחר'?(C.other||'אחר'):C.purpose;
+  const vatTxt=C.vat==='incl'?'כולל מע"מ':'בתוספת מע"מ כדין';
+  const payTxt=adv>0?`סך של ${ils(adv)} ישולם במעמד החתימה על הסכם זה, והיתרה בסך ${ils(fee-adv)} תשולם במועד חתימת הלקוח על הסכם ההלוואה מול הבנק.`:'שכר הטרחה ישולם במועד חתימת הלקוח על הסכם ההלוואה מול הבנק.';
+  const date=new Date().toLocaleDateString('he-IL');
+  const slot=(img,i)=>mode==='remote'&&!img?`<div class="sl"><div style="width:100%"><canvas class="pad" data-i="${i}"></canvas><button class="clr" type="button">נקה</button></div></div>`:`<div class="sl">${img?`<img class="sigimg" src="${img}" alt="חתימה">`:'<span class="empty">טרם נחתם</span>'}</div>`;
+  const st=s=>`<span class="stamp">${s||''}</span>`;
+  const sgs=[`<div class="sg"><b>הלקוח</b>${esc(C.name)}${slot(sig1,1)}${st(sig1?stamp:'')}</div>`];
+  if(C.b2)sgs.push(`<div class="sg"><b>הלווה הנוסף</b>${esc(C.b2name)}${slot(sig2,2)}${st(sig2?stamp:'')}</div>`);
+  sgs.push(`<div class="sg"><b>היועץ</b>${esc(S.advisor||'מנחם אברמציוב')}<div class="sl">${sigA?`<img class="sigimg" src="${sigA}" alt="חתימת היועץ">`:'<span class="empty">טרם נחתם</span>'}</div>${st(sigA?date:'')}</div>`);
+  return `<div class="ch"><img src="${LOGO}" alt="משכנתק"></div><div class="gl"></div><div class="cb">
+  <h1>הסכם למתן שירותי ייעוץ וליווי משכנתא</h1><p class="c">שנערך ונחתם ביום ${date}</p>
+  <div class="parties"><p><b>בין:</b> ${esc(S.advisor||'מנחם אברמציוב')}, ת.ז./ע.מ. ${blank(S.advId,9)}, הפועל תחת השם "משכנתק", טלפון <bdi>${esc(S.advPhone||'')}</bdi> (להלן: "היועץ")</p>
+  <p><b>לבין:</b> ${blank(C.name,14)}, ת.ז. ${blank(C.id,9)}${C.b2?` ו-${blank(C.b2name,14)}, ת.ז. ${blank(C.b2id,9)}`:''}, כתובת: ${blank(C.address,18)}, טלפון: ${blank(C.phone,10)}, דוא"ל: ${blank(C.email,14)} (להלן, יחד ולחוד: "הלקוח")</p></div>
+  <p>הואיל והלקוח מעוניין לקבל הלוואה לדיור (להלן: "המשכנתא") לצורך <b>${esc(purpose)}</b>; והואיל והיועץ עוסק במתן שירותי ייעוץ וליווי בתחום המשכנתאות; והואיל והצדדים מעוניינים להסדיר את תנאי ההתקשרות ביניהם – לפיכך הוסכם בין הצדדים כדלקמן:</p>
+  <ol>
+  <li><b>השירותים.</b> היועץ ילווה את הלקוח בתהליך קבלת המשכנתא, ובכלל זה: בדיקת התכנות ויכולת החזר; איסוף ובדיקת המסמכים הנדרשים; בניית תמהיל מסלולים המותאם ללקוח; פנייה לבנקים למשכנתאות וקבלת הצעות; ניהול משא ומתן על תנאי ההלוואה והריביות; וליווי עד לחתימה על הסכם ההלוואה ומשיכת הכספים הראשונה.</li>
+  <li><b>מה אינו כלול.</b> השירותים אינם כוללים ייצוג משפטי, שמאות, ביטוח, ייעוץ מס או ייעוץ השקעות. עלויות של גורמים אחרים (כגון עמלות בנק, שמאי, עורך דין וביטוחים) יחולו על הלקוח.</li>
+  <li><b>התחייבויות הלקוח.</b> הלקוח ימסור ליועץ מידע ומסמכים מלאים, נכונים ועדכניים, יעדכן על כל שינוי במצבו הכלכלי או האישי, וישתף פעולה לצורך השלמת התהליך. ידוע ללקוח כי מסירת מידע חלקי או שגוי עלולה לפגוע באישור המשכנתא ובתנאיה.</li>
+  <li><b>שכר טרחה.</b> בתמורה לשירותים ישלם הלקוח ליועץ סך של <b>${fee?ils(fee):blank('',8)}</b> ${vatTxt}. ${payTxt} שכר הטרחה אינו תלוי בגובה הריבית או בבנק שייבחר.</li>
+  <li><b>אי-התחייבות לתוצאה.</b> ההחלטה על אישור המשכנתא, סכומה ותנאיה נתונה לשיקול דעתו הבלעדי של הבנק. היועץ אינו מתחייב לאישור ההלוואה, לסכום מסוים או לריבית מסוימת, וכל חישוב או הערכה שנמסרו ללקוח הם הערכה בלבד.</li>
+  <li><b>ביטול ההסכם.</b> כל צד רשאי לבטל הסכם זה בהודעה בכתב (לרבות בוואטסאפ או בדוא"ל). בוטל ההסכם על ידי הלקוח לאחר שהיועץ החל במתן השירותים – המקדמה ששולמה לא תוחזר. אם בתוך 6 חודשים מיום הביטול יחתום הלקוח על הסכם הלוואה עם בנק שהיועץ פנה אליו או שהצעתו הושגה באמצעות היועץ – ישלם הלקוח את מלוא שכר הטרחה. אין באמור כדי לגרוע מזכויות הלקוח לפי חוק הגנת הצרכן, ככל שהן חלות.</li>
+  <li><b>סודיות ופרטיות.</b> היועץ ישמור בסודיות את המידע שיימסר לו וישתמש בו לצורך מתן השירותים בלבד. הלקוח מסכים כי היועץ יעביר את המידע והמסמכים לבנקים ולגורמים הנדרשים לצורך קבלת המשכנתא, וכי יפנה בשמו לקבלת נתוני אשראי ככל שיידרש, בכפוף להסכמה הנדרשת על פי דין. המידע יישמר ויאובטח בהתאם לחוק הגנת הפרטיות.</li>
+  <li><b>תוקף.</b> הסכם זה בתוקף מיום חתימתו ועד למשיכת הכספים הראשונה מהבנק, או 12 חודשים מיום חתימתו – המוקדם מביניהם, אלא אם הוארך בהסכמת הצדדים.</li>
+  <li><b>כללי.</b> הסכם זה ממצה את ההסכמות בין הצדדים, וכל שינוי בו ייעשה בכתב. הצדדים מסכימים כי חתימה אלקטרונית על הסכם זה תהיה בעלת תוקף כחתימה בכתב יד.</li>
+  </ol>
+  <p>ולראיה באו הצדדים על החתום:</p>
+  <div class="sigs">${sgs.join('')}</div></div>
+  <div class="ft">משכנתק – מתקתקים לכם את המשכנתא${S.advPhone?' · '+esc(S.advPhone):''}</div>`;
+}
+const REMOTE_JS=`(function(){var pads=[].slice.call(document.querySelectorAll('canvas.pad'));
+pads.forEach(function(cv){var c=cv.getContext('2d'),d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;c.scale(d,d);c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#14146b';var on=false;cv.dirty=false;
+cv.addEventListener('pointerdown',function(e){on=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}c.beginPath();c.moveTo(e.offsetX,e.offsetY);e.preventDefault()});
+cv.addEventListener('pointermove',function(e){if(!on)return;c.lineTo(e.offsetX,e.offsetY);c.stroke();cv.dirty=true});
+cv.addEventListener('pointerup',function(){on=false});
+cv.nextElementSibling.onclick=function(){c.clearRect(0,0,cv.width,cv.height);cv.dirty=false}});
+document.getElementById('done').onclick=function(){
+ if(pads.some(function(p){return !p.dirty})){alert('נא לחתום בכל המקומות המסומנים');return}
+ var when='נחתם אלקטרונית: '+new Date().toLocaleString('he-IL');
+ pads.forEach(function(cv){var sg=cv.closest('.sg');var sl=cv.closest('.sl');sl.innerHTML='<img class="sigimg" alt="חתימה" src="'+cv.toDataURL('image/png')+'">';var s=sg.querySelector('.stamp');if(s)s.textContent=when});
+ var act=document.getElementById('act'),rs=document.getElementById('rs');act.remove();rs.remove();
+ var html='<!DOCTYPE html>'+document.documentElement.outerHTML;
+ var fn=document.title.replace('לחתימה','חתום')+'.html';
+ var f=new File([html],fn,{type:'text/html'});
+ var after=function(){var p=document.createElement('div');p.className='act';p.innerHTML='<p>החוזה נחתם ונשמר. שלחו את הקובץ החתום ליועץ בוואטסאפ:</p><p><a href="https://wa.me/__ADV__">פתיחת צ\\'אט עם היועץ</a></p>';document.body.appendChild(p)};
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:'החוזה החתום'}).then(after,after)}
+ else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=fn;document.body.appendChild(a);a.click();after()}
+};})();`;
+function ctrDoc(mode){
+  const stamp='נחתם אלקטרונית: '+new Date().toLocaleString('he-IL');
+  const signed=mode==='signed';
+  const body=ctrBody(signed?SIG.pad1:'',signed?SIG.pad2:'',S.advSig,mode,stamp);
+  const title=`חוזה משכנתק - ${C.name||'לקוח'}${mode==='remote'?' - לחתימה':''}`;
+  const act=mode==='remote'?`<div class="act" id="act"><button id="done" type="button">סיימתי לחתום – שמירה ושליחה ליועץ</button><p>חתמו בכל המקומות המסומנים, ואז לחצו על הכפתור.</p></div><script id="rs">${REMOTE_JS.replace('__ADV__',intlPhone(S.advPhone||''))}<\/script>`:'';
+  return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><style>body{margin:0;background:#f6f0f8;padding:14px}${$('ctrcss').textContent}.ctr{max-width:640px;margin:0 auto;font-size:15px;box-shadow:0 6px 24px rgba(85,4,113,.12)}</style></head><body><div class="ctr">${body}</div>${act}</body></html>`;
+}
+function drawCtr(){const el=$('ctrDoc');if(!el||$('ctrPage').hidden)return;el.innerHTML=`<div class="ctr">${ctrBody(SIG.pad1,SIG.pad2,S.advSig,'view','נחתם אלקטרונית: '+new Date().toLocaleString('he-IL'))}</div>`}
+function mkPad(id,onEnd){
+  const cv=$(id),c=cv.getContext('2d');let on=false;
+  const size=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;c.setTransform(d,0,0,d,0,0);c.lineWidth=2.6;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#14146b'};
+  cv.addEventListener('pointerdown',e=>{on=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}c.beginPath();c.moveTo(e.offsetX,e.offsetY);e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!on)return;c.lineTo(e.offsetX,e.offsetY);c.stroke()});
+  const end=()=>{if(!on)return;on=false;onEnd(cv.toDataURL('image/png'))};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  return{size,clear(){c.clearRect(0,0,cv.width,cv.height)},load(url){if(!url)return;const im=new Image();im.onload=()=>{const r=cv.getBoundingClientRect();c.drawImage(im,0,0,r.width,r.height)};im.src=url}};
+}
+const PADS={};
+function openCtr(){
+  C.name=C.name||$('name').value.trim();C.phone=C.phone||$('phone').value.trim();
+  document.querySelectorAll('[data-c]').forEach(i=>{if(i.tagName!=='SELECT')i.value=C[i.dataset.c]||''});
+  $('purpose').innerHTML=PURPOSES.map(p=>`<option${p===C.purpose?' selected':''}>${esc(p)}</option>`).join('');
+  $('b2on').checked=C.b2;$('b2box').hidden=!C.b2;$('pad2w').hidden=!C.b2;$('otherBox').hidden=C.purpose!=='אחר';
+  document.querySelectorAll('#vatSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vat===C.vat));
+  $('ctrPage').hidden=false;$('fab').style.display='none';
+  requestAnimationFrame(()=>{
+    if(!PADS.pad1){PADS.pad1=mkPad('pad1',u=>{SIG.pad1=u;drawCtr()});PADS.pad2=mkPad('pad2',u=>{SIG.pad2=u;drawCtr()});PADS.padA=mkPad('padA',u=>{S.advSig=u;save();drawCtr()})}
+    ['pad1','pad2','padA'].forEach(k=>{if(!$(k).closest('[hidden]'))PADS[k].size()});
+    PADS.pad1.load(SIG.pad1);PADS.pad2.load(SIG.pad2);PADS.padA.load(S.advSig);
+    drawCtr();
+  });
+}
+async function sendDoc(html,fn,txt,phone,toClient){
+  if(window.Android){if(toClient&&Android.shareFile){Android.shareFile(html,fn,'text/html',txt,phone);return}if(!toClient&&Android.saveFile){Android.saveFile(html,fn,'text/html');return}}
+  const f=new File([html],fn,{type:'text/html'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('הקובץ ירד למכשיר')}catch(e){toast('שליחת קבצים זמינה באפליקציה')}
+}
+function ctrReady(needClient){
+  if(!C.name||!C.id){toast('חסר שם ות.ז. של הלקוח');return false}
+  if(!pn(C.fee)){toast('חסר שכר טרחה');return false}
+  if(!S.advSig){toast('חסרה חתימת היועץ');return false}
+  if(needClient&&(!SIG.pad1||(C.b2&&!SIG.pad2))){toast('חסרה חתימת הלקוח');return false}
+  return true;
+}
+$('ctrOpen').addEventListener('click',openCtr);
+$('ctrClose').addEventListener('click',()=>{$('ctrPage').hidden=true;$('fab').style.display=document.querySelector('#tabs [aria-selected=true]').dataset.t==='feas'?'none':''});
+$('ctrPage').addEventListener('input',e=>{const t=e.target;if(t.dataset.c){C[t.dataset.c]=t.value;if(t.dataset.c==='purpose')$('otherBox').hidden=t.value!=='אחר';drawCtr()}if(t.id==='b2on'){C.b2=t.checked;$('b2box').hidden=!C.b2;$('pad2w').hidden=!C.b2;if(C.b2)requestAnimationFrame(()=>{PADS.pad2.size();PADS.pad2.load(SIG.pad2)});drawCtr()}});
+$('ctrPage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.vat){C.vat=b.dataset.vat;document.querySelectorAll('#vatSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCtr()}
+  if(b.dataset.clr){const k=b.dataset.clr;PADS[k].clear();if(k==='padA'){S.advSig='';save()}else SIG[k]='';drawCtr()}});
+$('ctrSend').addEventListener('click',()=>{if(!ctrReady(true))return;sendDoc(ctrDoc('signed'),`חוזה משכנתק - ${C.name} - חתום.html`,`שלום ${C.name}, מצורף ההסכם החתום 📄\nמשכנתק – מתקתקים לכם את המשכנתא`,intlPhone(C.phone),true)});
+$('ctrRemote').addEventListener('click',()=>{if(!ctrReady(false))return;sendDoc(ctrDoc('remote'),`חוזה משכנתק - ${C.name} - לחתימה.html`,`שלום ${C.name}, מצורף הסכם השירות לחתימה 📄\nפתחו את הקובץ, חתמו ולחצו "שמירה ושליחה".\nמשכנתק – מתקתקים לכם את המשכנתא`,intlPhone(C.phone),true)});
+$('ctrSave').addEventListener('click',()=>{const signed=SIG.pad1&&(!C.b2||SIG.pad2);sendDoc(ctrDoc(signed?'signed':'view'),`חוזה משכנתק - ${C.name||'לקוח'}${signed?' - חתום':''}.html`,'',null,false)});
 
 // init fields
 document.querySelectorAll('[data-s]').forEach(i=>{const k=i.dataset.s,v=S[k];i.value=i.dataset.t?(v||''):(i.classList.contains('money')?(v?fmt(v):''):v)});
