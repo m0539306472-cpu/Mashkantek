@@ -398,7 +398,7 @@ canvas.bigpad{width:100%;height:160px;background:#fff;border:1.5px dashed #c9b3d
       </div>
       <span class="f" style="margin-top:10px">מע"מ</span>
       <div class="seg" id="vatSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0"><button data-vat="plus">בתוספת מע"מ</button><button data-vat="incl">כולל מע"מ</button></div>
-      <label class="f" style="margin-top:10px">ת.ז. / מספר עוסק של היועץ<div class="inp"><input data-s="advId" data-t="1" inputmode="numeric"></div></label>
+      <label class="f" style="margin-top:10px">מספר עוסק (ע.מ.)<div class="inp"><input data-s="advId" data-t="1" inputmode="numeric"></div></label>
     </div>
     <div class="card">
       <h2>החוזה</h2>
@@ -444,7 +444,7 @@ const TAX1=[[1978745,0],[2347040,3.5],[6055070,5],[20183565,8],[Infinity,10]];
 const TAX2=[[6055070,8],[Infinity,10]];
 const PRESETS={used:[['חתימה',10,0],['תשלום שני',40,2],['מסירה',50,4]],new:[['חתימה',15,0],['שלב שלד',25,12],['שלב טיח',25,24],['מסירה',35,36]]};
 const NEW={incomes:{n:'הכנסה נוספת',v:0},loans:{n:'הלוואה',v:0},expenses:{n:'הוצאה',v:0},costs:{n:'עלות',v:0,u:'₪'},tracks:{n:'קבועה צמודה',p:0,r:3.5},stages:{n:'תשלום',p:0,m:0}};
-const DEF={ptype:'first',value:2000000,ltv:70,years:25,avail:0,vat:true,advisor:'מנחם אברמציוב',advPhone:'053-9306472',advId:'',advSig:'',
+const DEF={ptype:'first',value:2000000,ltv:70,years:25,avail:0,vat:true,advisor:'מנחם אברמציוב',advPhone:'053-9306472',advId:'315584045',advSig:'',
   tracks:[{n:'פריים',p:33,r:5.0},{n:'קבועה לא צמודה',p:34,r:4.8},{n:'משתנה כל 5 צמודה',p:33,r:3.9}],
   incomes:[{n:'לווה 1',v:14000},{n:'לווה 2',v:11000}],
   loans:[{n:'הלוואת רכב',v:1200}],
@@ -453,6 +453,7 @@ const DEF={ptype:'first',value:2000000,ltv:70,years:25,avail:0,vat:true,advisor:
   stages:PRESETS.used.map(s=>({n:s[0],p:s[1],m:s[2]}))};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('mtgcalc4')||'null');if(s)for(const k in DEF)if(s[k]!=null)S[k]=s[k]}catch(e){}
+if(!S.advId)S.advId='315584045';
 const save=()=>{try{localStorage.setItem('mtgcalc4',JSON.stringify(S))}catch(e){}};
 const sum=a=>a.reduce((x,o)=>x+(+o.v||0),0);
 
@@ -671,10 +672,10 @@ function ctrBody(sig1,sig2,sigA,mode,stamp){
   const st=s=>`<span class="stamp">${s||''}</span>`;
   const sgs=[`<div class="sg"><b>הלקוח</b>${esc(C.name)}${slot(sig1,1)}${st(sig1?stamp:'')}</div>`];
   if(C.b2)sgs.push(`<div class="sg"><b>הלווה הנוסף</b>${esc(C.b2name)}${slot(sig2,2)}${st(sig2?stamp:'')}</div>`);
-  sgs.push(`<div class="sg"><b>היועץ</b>${esc(S.advisor||'מנחם אברמציוב')}<div class="sl">${sigA?`<img class="sigimg" src="${sigA}" alt="חתימת היועץ">`:'<span class="empty">טרם נחתם</span>'}</div>${st(sigA?date:'')}</div>`);
+  sgs.push(`<div class="sg"><b>היועץ</b>משכנתק (${esc(S.advisor||'מנחם אברמציוב')})<div class="sl">${sigA?`<img class="sigimg" src="${sigA}" alt="חתימת היועץ">`:'<span class="empty">טרם נחתם</span>'}</div>${st(sigA?date:'')}</div>`);
   return `<div class="ch"><img src="${LOGO}" alt="משכנתק"></div><div class="gl"></div><div class="cb">
   <h1>הסכם למתן שירותי ייעוץ וליווי משכנתא</h1><p class="c">שנערך ונחתם ביום ${date}</p>
-  <div class="parties"><p><b>בין:</b> ${esc(S.advisor||'מנחם אברמציוב')}, ת.ז./ע.מ. ${blank(S.advId,9)}, הפועל תחת השם "משכנתק", טלפון <bdi>${esc(S.advPhone||'')}</bdi> (להלן: "היועץ")</p>
+  <div class="parties"><p><b>בין:</b> משכנתק (${esc(S.advisor||'מנחם אברמציוב')}), ע.מ. ${blank(S.advId,9)}, טלפון <bdi>${esc(S.advPhone||'')}</bdi> (להלן: "היועץ")</p>
   <p><b>לבין:</b> ${blank(C.name,14)}, ת.ז. ${blank(C.id,9)}${C.b2?` ו-${blank(C.b2name,14)}, ת.ז. ${blank(C.b2id,9)}`:''}, כתובת: ${blank(C.address,18)}, טלפון: ${blank(C.phone,10)}, דוא"ל: ${blank(C.email,14)} (להלן, יחד ולחוד: "הלקוח")</p></div>
   <p>הואיל והלקוח מעוניין לקבל הלוואה לדיור (להלן: "המשכנתא") לצורך <b>${esc(purpose)}</b>; והואיל והיועץ עוסק במתן שירותי ייעוץ וליווי בתחום המשכנתאות; והואיל והצדדים מעוניינים להסדיר את תנאי ההתקשרות ביניהם – לפיכך הוסכם בין הצדדים כדלקמן:</p>
   <ol>
