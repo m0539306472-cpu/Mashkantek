@@ -15,6 +15,9 @@ android {
             storePassword 'mashkantek'
             keyAlias 'mashkantek'
             keyPassword 'mashkantek'
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
         }
     }
     buildTypes {
