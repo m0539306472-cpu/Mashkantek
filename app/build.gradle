@@ -1,11 +1,11 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.mashkantek.app'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'com.mashkantek.app'
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
         versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '1')
     }
