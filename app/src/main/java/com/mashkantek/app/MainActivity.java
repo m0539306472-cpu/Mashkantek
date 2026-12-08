@@ -16,6 +16,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -28,6 +30,8 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private ValueCallback<Uri[]> fileCb;
+    private String pendingClient;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -68,9 +72,55 @@ public class MainActivity extends Activity {
                 openExternal(u);
                 return true;
             }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                if (pendingClient != null) { openClient(pendingClient); pendingClient = null; }
+            }
         });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    startActivityForResult(Intent.createChooser(i, "בחירת קובץ גיבוי"), 7);
+                } catch (Exception e) {
+                    fileCb = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+        pendingClient = getIntent() != null ? getIntent().getStringExtra("client") : null;
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String c = intent.getStringExtra("client");
+        if (c != null) openClient(c);
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == 7 && fileCb != null) {
+            Uri[] r = null;
+            if (result == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
+            fileCb.onReceiveValue(r);
+            fileCb = null;
+        }
+    }
+
+    private void openClient(String id) {
+        String safe = id.replaceAll("[^A-Za-z0-9_]", "");
+        web.evaluateJavascript("window.openClientById&&openClientById('" + safe + "')", null);
     }
 
     @Override
@@ -136,6 +186,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveFile(String content, String fileName, String mime) {
             runOnUiThread(() -> sendFile(content.getBytes(StandardCharsets.UTF_8), fileName, mime, "", null, true));
+        }
+
+        @JavascriptInterface
+        public void setReminder(String id, double when, String title, String body) {
+            Reminders.schedule(MainActivity.this, id, (long) when, title, body);
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 9));
+            }
+        }
+
+        @JavascriptInterface
+        public void cancelReminder(String id) {
+            Reminders.cancel(MainActivity.this, id);
         }
 
         @JavascriptInterface
