@@ -178,8 +178,10 @@ input[type=range]{width:100%;height:36px;accent-color:var(--bl);margin:2px 0 0}
       <button data-v="invest">משקיע / נוספת<small>עד 50%</small></button>
     </div>
     <label class="f">מחיר הנכס<div class="inp cur"><input data-s="value" class="money" inputmode="numeric"></div></label>
-    <div style="margin-top:12px"><span class="f">אחוז מימון רצוי</span>
-      <div>
+    <div style="margin-top:12px"><span class="f">איך לחשב את המשכנתא?</span>
+      <div class="seg" id="lmSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 8px"><button data-lm="pct">לפי אחוז מימון</button><button data-lm="amt">לפי סכום משכנתא</button></div>
+      <label class="f" id="amtBox" hidden>סכום המשכנתא<div class="inp cur"><input data-s="loanAmt" class="money" inputmode="numeric"></div></label>
+      <div id="pctBox">
         <div class="inp cur pc" style="margin:6px 0 0"><input data-s="ltv" id="ltvIn" inputmode="decimal"></div>
         <div class="seg four" id="ltvChips" style="margin-top:8px"><button data-ltv="50">50%</button><button data-ltv="60">60%</button><button data-ltv="70">70%</button><button data-ltv="75">75%</button></div>
       </div>
@@ -274,6 +276,13 @@ td.hit{background:var(--ac);color:#33053f;font-weight:800;border-radius:10px}
 @media(max-width:380px){.yl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section id="table" hidden>
+  <div class="card">
+    <h2>השוואת הצעות בנקים</h2>
+    <div id="offers"></div>
+    <div class="g2"><button class="add" id="offAdd">+ הצעה חדשה</button><button class="add" id="offCopy">+ לפי התמהיל</button></div>
+    <label class="f" style="margin-top:10px">הנחת מדד שנתית (למסלולים צמודים)<div class="inp cur pc"><input data-s="cpi" inputmode="decimal"></div></label>
+    <div id="offCmp"></div>
+  </div>
   <div class="card">
     <h2>החזר לפי תקופה</h2>
     <div class="yl" id="yl"></div>
@@ -520,7 +529,7 @@ const DEF={ptype:'first',value:2000000,ltv:70,years:25,avail:0,vat:true,advisor:
   loans:[{n:'הלוואת רכב',v:1200}],
   expenses:[{n:'הוצאות קבועות',v:3500},{n:'הוצאות מחיה',v:7000}],
   costs:[{n:'תיווך',v:2,u:'%'},{n:'עורך דין',v:0.5,u:'%'},{n:'שמאי',v:2500,u:'₪'},{n:'ייעוץ משכנתא',v:0,u:'₪'}],
-  stages:PRESETS.used.map(s=>({n:s[0],p:s[1],m:s[2]}))};
+  stages:PRESETS.used.map(s=>({n:s[0],p:s[1],m:s[2]})),loanMode:'pct',loanAmt:1400000,offers:[],cpi:2.5};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('mtgcalc4')||'null');if(s)for(const k in DEF)if(s[k]!=null)S[k]=s[k]}catch(e){}
 if(!S.advId)S.advId='315584045';
@@ -544,8 +553,8 @@ const LISTS=['incomes','loans','expenses','costs','stages','tracks'];
 function taxCalc(v,inv){const B=inv?TAX2:TAX1;let lo=0,t=0;const parts=[];for(const [hi,r] of B){if(v<=lo)break;const part=Math.min(v,hi)-lo;const a=part*r/100;parts.push({lo,hi:Math.min(v,hi),r,a});t+=a;lo=hi}return{t,parts}}
 
 function calc(){
-  const value=S.value,years=Math.max(1,S.years||1),ltv=S.ltv;
-  const loan=Math.max(0,value*ltv/100),equity=value-loan;
+  const value=S.value,years=Math.max(1,S.years||1);
+  const loan=S.loanMode==='amt'?Math.max(0,Math.min(S.loanAmt||0,value)):Math.max(0,value*(S.ltv||0)/100),equity=value-loan,ltv=value?loan/value*100:0;
   const income=sum(S.incomes),loans=sum(S.loans),exp=sum(S.expenses);
   const mixSum=S.tracks.reduce((a,t)=>a+(+t.p||0),0);
   const tr=S.tracks.map(t=>{const amt=loan*(+t.p||0)/(mixSum||100);return{...t,...tinfo(t.n),amt,pay:pmt(amt,+t.r||0,years)}});
@@ -621,6 +630,7 @@ function report(d){
   <h3>עלויות העסקה</h3>${ln('מס רכישה',ils(d.tax.t))}${d.cs.filter(c=>c.a>0).map(c=>ln(esc(c.n)+(S.vat?' (כולל מע"מ)':''),ils(c.a))).join('')}
   <div class="mx"><span>סה"כ מזומן נדרש לעסקה</span><b>${ils(d.cash)}</b><span>הון עצמי ${ils(d.equity)} + מס ${ils(d.tax.t)} + עלויות ${ils(d.costsTot)}</span></div>
   ${d.st.length?`<h3>תשלומים לפי החוזה</h3>${d.st.map(s=>`<div class="ln"><span>${esc(s.n)} · ${s.p}%${s.m?' · חודש '+s.m:''}<br><small style="color:#6f5a7a">הון עצמי ${ils(s.fe)} · משכנתא ${ils(s.fm)}</small></span><b>${ils(s.amt)}<br><small style="color:#6f5a7a;font-weight:500">החזר ${ils(s.payAfter)}</small></b></div>`).join('')}`:''}
+  ${S.offers.length>=2?(()=>{const cs=S.offers.map(o=>offerCalc(o,d.loan,S.cpi));const w=cs.reduce((b,c,i)=>c.indexed<cs[b].indexed?i:b,0);return `<h3>השוואת הצעות הבנקים</h3>${S.offers.map((o,i)=>`<div class="ln"><span>${esc(o.bank)}${i===w?' 🏆':''}<br><small style="color:#6f5a7a">ריבית משוקללת ${pct(cs[i].wrate)} · סה"כ צפוי ${ils(cs[i].indexed)}</small></span><b>${ils(cs[i].first)}<br><small style="color:#6f5a7a;font-weight:500">החזר ראשון</small></b></div>`).join('')}<p style="margin:4px 16px 0;font-size:11px;color:#6f5a7a">סה"כ צפוי כולל הנחת מדד של ${S.cpi||0}% בשנה. 🏆 = הזולה ביותר לאורך התקופה.</p>`})():''}
   <h3>תמהיל מוצע</h3><div class="mb">${d.tr.map((t,i)=>`<i style="width:${(+t.p||0)/(d.mixSum||100)*100}%;background:${COLORS[i%COLORS.length]}"></i>`).join('')}</div>
   ${d.tr.map((t,i)=>`<div class="ln"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${COLORS[i%COLORS.length]};margin-inline-end:6px"></i>${esc(t.n)} · ${t.p}% · ${t.r}%</span><b>${ils(t.pay)}</b></div>`).join('')}
   <h3>תקציב חודשי</h3>${S.incomes.filter(o=>o.v).map(o=>ln(esc(o.n),ils(o.v))).join('')}${ln('החזר משכנתא',ils(-d.pay))}${S.loans.filter(o=>o.v).map(o=>ln(esc(o.n),ils(-o.v))).join('')}${S.expenses.filter(o=>o.v).map(o=>ln(esc(o.n),ils(-o.v))).join('')}${ln('<b>נשאר בסוף החודש</b>',`<span style="color:${d.free<0?'#b0270f':'#0b6b70'}">${ils(d.free)}</span>`)}
@@ -662,8 +672,10 @@ function render(){
   $('hFree').textContent=ils(d.free);$('hFree').className=d.free<0?'bad':'';
   $('hBadge').className='badge '+d.verdict.c;$('hBadge').textContent=d.verdict.s;
   $('dEq').textContent=ils(d.equity);$('dLoan').textContent=ils(d.loan);
-  $('ltvWarn').innerHTML=d.ltv>d.ltvMax?`<span class="bad">מעל המימון המקסימלי ל${PT[S.ptype]} (${d.ltvMax}%)</span>`:`מקסימום ל${PT[S.ptype]}: ${d.ltvMax}%`;
-  document.querySelectorAll('#ltvChips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ltv===S.ltv));
+  $('ltvWarn').innerHTML=(S.loanMode==='amt'?`אחוז מימון: <b>${pct(d.ltv)}</b> · `:'')+(d.ltv>d.ltvMax?`<span class="bad">מעל המימון המקסימלי ל${PT[S.ptype]} (${d.ltvMax}%)</span>`:`מקסימום ל${PT[S.ptype]}: ${d.ltvMax}%`);
+  document.querySelectorAll('#ltvChips button').forEach(b=>b.setAttribute('aria-pressed',S.loanMode!=='amt'&&+b.dataset.ltv===S.ltv));
+  document.querySelectorAll('#lmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lm===(S.loanMode||'pct')));$('amtBox').hidden=S.loanMode!=='amt';$('pctBox').hidden=S.loanMode==='amt';
+  drawOfferCmp(d);
   document.querySelectorAll('#ptype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.ptype));
   // tax
   $('taxBox').innerHTML=`<div class="note" style="margin:0 0 6px">לפי מדרגות 2026 · ${S.ptype==='invest'?'דירה נוספת':'דירה יחידה'}${S.ptype==='improve'?' (בתנאי מכירת הדירה הקודמת בזמן)':''}</div>`+
@@ -840,7 +852,7 @@ $('ctrSave').addEventListener('click',()=>{const signed=SIG.pad1&&(!C.b2||SIG.pa
 // ---------- clients database ----------
 const STATUSES=[['lead','ליד חדש','#7a4bd1'],['check','בדיקת התכנות','#1fa7ad'],['docs','איסוף מסמכים','#c79a00'],['banks','הוגש לבנקים','#f75b0e'],['approval','אישור עקרוני','#e40066'],['signing','חתימה בבנק','#a1006f'],['done','הושלם','#0b8a4a'],['lost','לא רלוונטי','#8a7f90']];
 const stInfo=k=>STATUSES.find(s=>s[0]===k)||STATUSES[0];
-const CALC_KEYS=['ptype','value','ltv','years','avail','vat','tracks','incomes','loans','expenses','costs','stages'];
+const CALC_KEYS=['ptype','value','ltv','years','avail','vat','tracks','incomes','loans','expenses','costs','stages','loanMode','loanAmt','offers','cpi'];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const snap=()=>clone(Object.fromEntries(CALC_KEYS.map(k=>[k,S[k]])));
 const newC=()=>({name:'',id:'',phone:'',email:'',address:'',b2name:'',b2id:'',purpose:PURPOSES[2],other:'',fee:'',adv:'',vat:'plus',b2:false});
@@ -863,14 +875,15 @@ function sched(c,r){try{if(window.Android&&Android.setReminder&&!r.done&&r.at>Da
 function unsched(c,r){try{if(window.Android&&Android.cancelReminder)Android.cancelReminder(remKey(c,r))}catch(e){}}
 
 function initFields(){
+  if(!Array.isArray(S.offers))S.offers=[];if(S.cpi==null)S.cpi=2.5;if(!S.loanMode)S.loanMode='pct';if(S.loanAmt==null)S.loanAmt=1400000;
   document.querySelectorAll('[data-s]').forEach(i=>{const k=i.dataset.s,v=S[k];i.value=i.dataset.t?(v||''):(i.classList.contains('money')?(v?fmt(v):''):v)});
-  $('vat').checked=!!S.vat;LISTS.forEach(drawList);
+  $('vat').checked=!!S.vat;LISTS.forEach(drawList);if(typeof drawOffers==='function'&&$('offers'))drawOffers();
 }
 function heroClient(){const h=$('hClient');if(!h)return;h.hidden=!ACT;if(ACT)h.textContent='👤 '+(ACT.c.name||'לקוח ללא שם')}
 function loadClient(c,go){
   if(touch.t&&ACT&&ACT!==c)flushNow();
   ACT=c;try{localStorage.setItem('mtg_act',c.id)}catch(e){}
-  const cs=clone(c.calc||{});CALC_KEYS.forEach(k=>{if(cs[k]!=null)S[k]=cs[k]});
+  const cs=clone(c.calc||{});CALC_KEYS.forEach(k=>{S[k]=cs[k]!=null?cs[k]:clone(DEF[k])});
   C=c.c;SIG=c.sigs||(c.sigs={pad1:'',pad2:''});
   $('name').value=C.name||'';$('phone').value=C.phone||'';
   initFields();render();heroClient();
@@ -973,6 +986,55 @@ $('bkLoad').addEventListener('change',e=>{const file=e.target.files&&e.target.fi
     if(d.settings){['advisor','advPhone','advId','advSig'].forEach(k=>{if(d.settings[k]&&!S[k])S[k]=d.settings[k]});save()}
     drawClients();toast(`שוחזרו ${n} לקוחות`)}catch(err){toast('הקובץ לא נראה כמו גיבוי של משכנתק')}e.target.value=''};rd.readAsText(file)});
 
+// ---------- bank offers comparison ----------
+const BANKS=['לאומי','הפועלים','מזרחי טפחות','דיסקונט','הבינלאומי','ירושלים','מרכנתיל','אחר'];
+function offerCalc(o,loan,cpi){
+  const sum=o.tracks.reduce((a,t)=>a+(+t.p||0),0)||100,im=Math.pow(1+(+cpi||0)/100,1/12)-1;
+  let first=0,nominal=0,indexed=0,wr=0,maxY=0;
+  o.tracks.forEach(t=>{const amt=loan*(+t.p||0)/sum,y=Math.max(1,+t.y||1),n=y*12,p=pmt(amt,+t.r||0,y),idx=tinfo(t.n).idx;
+    first+=p;nominal+=p*n;wr+=amt*(+t.r||0);maxY=Math.max(maxY,y);
+    indexed+=idx&&im>0?p*(Math.pow(1+im,n)-1)/im*(1+im):p*n});
+  return{first,nominal,indexed,interest:nominal-loan,wrate:loan?wr/loan:0,maxY,sum:o.tracks.reduce((a,t)=>a+(+t.p||0),0)};
+}
+function drawOffers(){
+  const el=$('offers');if(!el)return;
+  el.innerHTML=S.offers.length?S.offers.map((o,oi)=>`<div class="trk" style="--c:${COLORS[oi%COLORS.length]}">
+    <div class="hd"><select class="in" data-o="${oi}" data-ok="bank">${BANKS.map(b=>`<option${b===o.bank?' selected':''}>${b}</option>`).join('')}</select><button class="del" data-odel="${oi}" aria-label="מחק הצעה">×</button></div>
+    <div class="row rs rhd" style="grid-template-columns:minmax(0,1.5fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.6fr) 30px"><span>מסלול</span><span>%</span><span>ריבית</span><span>שנים</span><span></span></div>
+    ${o.tracks.map((t,ti)=>`<div class="row" style="grid-template-columns:minmax(0,1.5fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.6fr) 30px">
+      <select class="in" data-o="${oi}" data-ot="${ti}" data-ok="n" style="font-size:13px;padding:8px 6px">${TYPES.map(x=>`<option${x[0]===t.n?' selected':''}>${esc(x[0])}</option>`).join('')}</select>
+      <input class="in" data-o="${oi}" data-ot="${ti}" data-ok="p" inputmode="decimal" value="${t.p}" style="padding:8px 6px">
+      <input class="in" data-o="${oi}" data-ot="${ti}" data-ok="r" inputmode="decimal" value="${t.r}" style="padding:8px 6px">
+      <input class="in" data-o="${oi}" data-ot="${ti}" data-ok="y" inputmode="numeric" value="${t.y}" style="padding:8px 6px">
+      <button class="del" data-otdel="${oi}_${ti}" aria-label="מחק מסלול" style="width:30px">×</button></div>`).join('')}
+    <button class="add" data-otadd="${oi}" style="min-height:40px">+ מסלול</button>
+    <div class="pay" id="op${oi}" style="margin-top:6px"></div></div>`).join('')
+    :'<p class="note" style="margin:0 0 8px">הוסף את ההצעות שקיבלת מהבנקים, וההשוואה תופיע כאן.</p>';
+}
+function drawOfferCmp(d){
+  const el=$('offCmp');if(!el)return;
+  const cs=S.offers.map(o=>offerCalc(o,d.loan,S.cpi));
+  cs.forEach((c,i)=>{const e=$('op'+i);if(e)e.innerHTML=`החזר ראשון <b>${ils(c.first)}</b> · ריבית משוקללת <b>${pct(c.wrate)}</b>${Math.abs(c.sum-100)>=0.5?` · <span class="bad">סך המסלולים ${pct(c.sum)}</span>`:''}`});
+  if(S.offers.length<2){el.innerHTML='';return}
+  const rows=[['החזר חודשי ראשון','first'],['ריבית משוקללת','wrate'],['סה"כ תשלומים (בלי מדד)','nominal'],[`סה"כ צפוי (מדד ${S.cpi||0}%)`,'indexed'],['סה"כ ריבית (בלי מדד)','interest'],['תקופה ארוכה ביותר','maxY']];
+  const best=k=>Math.min(...cs.map(c=>c[k]));
+  const win=cs.reduce((b,c,i)=>c.indexed<cs[b].indexed?i:b,0);
+  el.innerHTML=`<div class="scroll" style="margin-top:12px"><table><tr><th></th>${S.offers.map((o,i)=>`<th style="color:var(--ink);font-weight:800">${esc(o.bank)}${i===win?' 🏆':''}</th>`).join('')}</tr>
+  ${rows.map(([l,k])=>`<tr><td style="font-weight:700;white-space:normal;min-width:110px">${l}</td>${cs.map(c=>`<td class="${k!=='maxY'&&c[k]===best(k)?'hit':''}">${k==='wrate'?pct(c[k]):k==='maxY'?c[k]+' שנים':ils(c[k])}</td>`).join('')}</tr>`).join('')}</table></div>
+  <p class="note">🏆 ההצעה הזולה ביותר לאורך כל התקופה, לפי הנחת המדד. ההשוואה מניחה שהריבית במסלולים המשתנים נשארת כמו היום.</p>`;
+}
+const offersBox=$('offers');
+offersBox.addEventListener('input',e=>{const t=e.target;if(t.dataset.o==null)return;const o=S.offers[+t.dataset.o];
+  if(t.dataset.ot!=null){const tr=o.tracks[+t.dataset.ot];tr[t.dataset.ok]=t.dataset.ok==='n'?t.value:pn(t.value)}else o[t.dataset.ok]=t.value;render()});
+offersBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.odel!=null){S.offers.splice(+b.dataset.odel,1)}
+  else if(b.dataset.otdel){const[a,c]=b.dataset.otdel.split('_').map(Number);S.offers[a].tracks.splice(c,1)}
+  else if(b.dataset.otadd!=null){S.offers[+b.dataset.otadd].tracks.push({n:'קבועה לא צמודה',p:0,r:4.5,y:S.years})}
+  else return;
+  drawOffers();render()});
+$('offAdd').addEventListener('click',()=>{S.offers.push({bank:BANKS[S.offers.length%7],tracks:[{n:'פריים',p:33,r:5,y:S.years},{n:'קבועה לא צמודה',p:34,r:4.8,y:S.years},{n:'משתנה כל 5 צמודה',p:33,r:3.9,y:S.years}]});drawOffers();render()});
+$('offCopy').addEventListener('click',()=>{S.offers.push({bank:BANKS[S.offers.length%7],tracks:S.tracks.map(t=>({n:t.n,p:t.p,r:t.r,y:S.years}))});drawOffers();render();toast('נוספה הצעה לפי התמהיל הנוכחי')});
+
 // init fields
 initFields();
 
@@ -991,8 +1053,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.del){S[b.dataset.del].splice(+b.dataset.i,1);drawList(b.dataset.del);render();return}
   if(b.dataset.unit!=null){const o=S.costs[+b.dataset.unit];o.u=o.u==='%'?'₪':'%';o.v=0;drawList('costs');render();return}
   if(b.dataset.preset){S.stages=PRESETS[b.dataset.preset].map(s=>({n:s[0],p:s[1],m:s[2]}));drawList('stages');render();return}
-  if(b.dataset.ltv){S.ltv=+b.dataset.ltv;$('ltvIn').value=S.ltv;render();return}
-  if(b.dataset.v&&b.closest('#ptype')){S.ptype=b.dataset.v;if(S.ltv>LTV[S.ptype]){S.ltv=LTV[S.ptype];$('ltvIn').value=S.ltv}render();return}
+  if(b.dataset.ltv){S.ltv=+b.dataset.ltv;S.loanMode='pct';$('ltvIn').value=S.ltv;render();return}
+  if(b.dataset.lm){const d0=calc();S.loanMode=b.dataset.lm;if(S.loanMode==='amt'){S.loanAmt=Math.round(d0.loan);document.querySelector('[data-s=loanAmt]').value=fmt(S.loanAmt)}else{S.ltv=Math.round(d0.ltv*10)/10;$('ltvIn').value=S.ltv}render();return}
+  if(b.dataset.v&&b.closest('#ptype')){S.ptype=b.dataset.v;if(S.loanMode!=='amt'&&S.ltv>LTV[S.ptype]){S.ltv=LTV[S.ptype];$('ltvIn').value=S.ltv}render();return}
   if(b.dataset.t&&b.closest('#tabs')){show(b.dataset.t);return}
 });
 const guard=e=>{if(intlPhone($('phone').value).length<11){e.preventDefault();toast('הזן טלפון של הלקוח');show('deal');$('phone').focus()}};
