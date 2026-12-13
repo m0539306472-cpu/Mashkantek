@@ -17,6 +17,9 @@ jobs:
         run: |
           curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js -o app/src/main/assets/html2canvas.min.js
           sed -i "s#https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js#html2canvas.min.js#" app/src/main/assets/index.html
+          curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js -o app/src/main/assets/pdf.min.js
+          curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js -o app/src/main/assets/pdf.worker.min.js
+          sed -i "s#https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/##" app/src/main/assets/index.html
       - run: gradle assembleRelease bundleRelease
       - run: |
           cp app/build/outputs/apk/release/app-release.apk Mashkantek.apk

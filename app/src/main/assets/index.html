@@ -278,8 +278,9 @@ td.hit{background:var(--ac);color:#33053f;font-weight:800;border-radius:10px}
 <section id="table" hidden>
   <div class="card">
     <h2>השוואת הצעות בנקים</h2>
+    <label class="btn wa" style="margin:0 0 10px;background:linear-gradient(120deg,#550471,#a1006f 55%,#e40066);color:#fff;cursor:pointer">📄 העלאת הצעה מהבנק (PDF)<input type="file" id="offPdf" accept="application/pdf,.pdf" hidden></label>
     <div id="offers"></div>
-    <div class="g2"><button class="add" id="offAdd">+ הצעה חדשה</button><button class="add" id="offCopy">+ לפי התמהיל</button></div>
+    <div class="g2"><button class="add" id="offAdd">+ הצעה ידנית</button><button class="add" id="offCopy">+ לפי התמהיל</button></div>
     <label class="f" style="margin-top:10px">הנחת מדד שנתית (למסלולים צמודים)<div class="inp cur pc"><input data-s="cpi" inputmode="decimal"></div></label>
     <div id="offCmp"></div>
   </div>
@@ -502,6 +503,16 @@ textarea.in{min-height:90px;resize:vertical;font-weight:500;line-height:1.5;font
   <div class="pbar"><span id="clTitle">לקוח</span><button id="clClose" aria-label="סגור">×</button></div>
   <div class="pin2" id="clBody"></div>
 </div>
+<style>
+.pk{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(51,5,63,.06)}
+.pk input{width:22px;height:22px;accent-color:var(--bl);flex:none;margin-top:2px}
+.pk b{font-size:16px}.pk small{display:block;color:var(--mut);margin:4px 0;line-height:1.5}.pk span{display:block;font-size:13px;font-weight:700;color:var(--bl)}
+</style>
+<div class="page" id="pickOv" hidden>
+  <div class="pbar"><span>קליטת הצעה מהבנק</span><button id="pickCancel" aria-label="סגור">×</button></div>
+  <div class="pin2"><div id="pickBody"></div><button class="btn wa" id="pickAdd">הוסף להשוואה</button>
+  <p class="note">בדוק שהמספרים נקלטו נכון. אפשר לתקן כל מסלול אחרי ההוספה.</p></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -630,7 +641,7 @@ function report(d){
   <h3>עלויות העסקה</h3>${ln('מס רכישה',ils(d.tax.t))}${d.cs.filter(c=>c.a>0).map(c=>ln(esc(c.n)+(S.vat?' (כולל מע"מ)':''),ils(c.a))).join('')}
   <div class="mx"><span>סה"כ מזומן נדרש לעסקה</span><b>${ils(d.cash)}</b><span>הון עצמי ${ils(d.equity)} + מס ${ils(d.tax.t)} + עלויות ${ils(d.costsTot)}</span></div>
   ${d.st.length?`<h3>תשלומים לפי החוזה</h3>${d.st.map(s=>`<div class="ln"><span>${esc(s.n)} · ${s.p}%${s.m?' · חודש '+s.m:''}<br><small style="color:#6f5a7a">הון עצמי ${ils(s.fe)} · משכנתא ${ils(s.fm)}</small></span><b>${ils(s.amt)}<br><small style="color:#6f5a7a;font-weight:500">החזר ${ils(s.payAfter)}</small></b></div>`).join('')}`:''}
-  ${S.offers.length>=2?(()=>{const cs=S.offers.map(o=>offerCalc(o,d.loan,S.cpi));const w=cs.reduce((b,c,i)=>c.indexed<cs[b].indexed?i:b,0);return `<h3>השוואת הצעות הבנקים</h3>${S.offers.map((o,i)=>`<div class="ln"><span>${esc(o.bank)}${i===w?' 🏆':''}<br><small style="color:#6f5a7a">ריבית משוקללת ${pct(cs[i].wrate)} · סה"כ צפוי ${ils(cs[i].indexed)}</small></span><b>${ils(cs[i].first)}<br><small style="color:#6f5a7a;font-weight:500">החזר ראשון</small></b></div>`).join('')}<p style="margin:4px 16px 0;font-size:11px;color:#6f5a7a">סה"כ צפוי כולל הנחת מדד של ${S.cpi||0}% בשנה. 🏆 = הזולה ביותר לאורך התקופה.</p>`})():''}
+  ${S.offers.length>=2?(()=>{const cs=S.offers.map(o=>offerCalc(o,d.loan,S.cpi));const aB=cs.every(c=>c.bTotal),wk=aB?'bTotal':'indexed';const w=cs.reduce((b,c,i)=>c[wk]<cs[b][wk]?i:b,0);return `<h3>השוואת הצעות הבנקים</h3>${S.offers.map((o,i)=>`<div class="ln"><span>${esc(o.bank)}${o.basket?' · '+esc(o.basket):''}${i===w?' 🏆':''}<br><small style="color:#6f5a7a">${cs[i].bTotal?`ריבית כוללת ${cs[i].bRate||'—'}% · סה"כ לתשלום ${ils(cs[i].bTotal)}`:`ריבית משוקללת ${pct(cs[i].wrate)} · סה"כ צפוי ${ils(cs[i].indexed)}`}</small></span><b>${ils(cs[i].bFirst||cs[i].first)}<br><small style="color:#6f5a7a;font-weight:500">החזר ראשון</small></b></div>`).join('')}<p style="margin:4px 16px 0;font-size:11px;color:#6f5a7a">${aB?'הנתונים לפי ההצעות של הבנקים, כולל תחזיות בנק ישראל ועמלות':'סה"כ צפוי כולל הנחת מדד של '+(S.cpi||0)+'% בשנה'}. 🏆 = הזולה ביותר לאורך התקופה.</p>`})():''}
   <h3>תמהיל מוצע</h3><div class="mb">${d.tr.map((t,i)=>`<i style="width:${(+t.p||0)/(d.mixSum||100)*100}%;background:${COLORS[i%COLORS.length]}"></i>`).join('')}</div>
   ${d.tr.map((t,i)=>`<div class="ln"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${COLORS[i%COLORS.length]};margin-inline-end:6px"></i>${esc(t.n)} · ${t.p}% · ${t.r}%</span><b>${ils(t.pay)}</b></div>`).join('')}
   <h3>תקציב חודשי</h3>${S.incomes.filter(o=>o.v).map(o=>ln(esc(o.n),ils(o.v))).join('')}${ln('החזר משכנתא',ils(-d.pay))}${S.loans.filter(o=>o.v).map(o=>ln(esc(o.n),ils(-o.v))).join('')}${S.expenses.filter(o=>o.v).map(o=>ln(esc(o.n),ils(-o.v))).join('')}${ln('<b>נשאר בסוף החודש</b>',`<span style="color:${d.free<0?'#b0270f':'#0b6b70'}">${ils(d.free)}</span>`)}
@@ -989,19 +1000,21 @@ $('bkLoad').addEventListener('change',e=>{const file=e.target.files&&e.target.fi
 // ---------- bank offers comparison ----------
 const BANKS=['לאומי','הפועלים','מזרחי טפחות','דיסקונט','הבינלאומי','ירושלים','מרכנתיל','אחר'];
 function offerCalc(o,loan,cpi){
+  loan=o.amount||loan;
   const sum=o.tracks.reduce((a,t)=>a+(+t.p||0),0)||100,im=Math.pow(1+(+cpi||0)/100,1/12)-1;
   let first=0,nominal=0,indexed=0,wr=0,maxY=0;
   o.tracks.forEach(t=>{const amt=loan*(+t.p||0)/sum,y=Math.max(1,+t.y||1),n=y*12,p=pmt(amt,+t.r||0,y),idx=tinfo(t.n).idx;
     first+=p;nominal+=p*n;wr+=amt*(+t.r||0);maxY=Math.max(maxY,y);
     indexed+=idx&&im>0?p*(Math.pow(1+im,n)-1)/im*(1+im):p*n});
-  return{first,nominal,indexed,interest:nominal-loan,wrate:loan?wr/loan:0,maxY,sum:o.tracks.reduce((a,t)=>a+(+t.p||0),0)};
+  return{first,nominal,indexed,interest:nominal-loan,wrate:loan?wr/loan:0,maxY,sum:o.tracks.reduce((a,t)=>a+(+t.p||0),0),loan,bFirst:o.bankFirst||null,bMax:o.bankMax||null,bTotal:o.bankTotal||null,bRate:o.bankRate||null};
 }
 function drawOffers(){
   const el=$('offers');if(!el)return;
   el.innerHTML=S.offers.length?S.offers.map((o,oi)=>`<div class="trk" style="--c:${COLORS[oi%COLORS.length]}">
     <div class="hd"><select class="in" data-o="${oi}" data-ok="bank">${BANKS.map(b=>`<option${b===o.bank?' selected':''}>${b}</option>`).join('')}</select><button class="del" data-odel="${oi}" aria-label="מחק הצעה">×</button></div>
-    <div class="row rs rhd" style="grid-template-columns:minmax(0,1.5fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.6fr) 30px"><span>מסלול</span><span>%</span><span>ריבית</span><span>שנים</span><span></span></div>
-    ${o.tracks.map((t,ti)=>`<div class="row" style="grid-template-columns:minmax(0,1.5fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,.6fr) 30px">
+    ${o.basket||o.amount?`<p class="note" style="margin:-2px 0 8px"><b style="color:var(--ink)">${esc(o.basket||'')}</b>${o.amount?' · סכום ההלוואה בהצעה '+ils(o.amount):''}${o.src?' · מתוך '+esc(o.src):''}</p>`:''}
+    <div class="row rs rhd" style="grid-template-columns:minmax(0,1.3fr) minmax(0,.75fr) minmax(0,.6fr) minmax(0,.55fr) 30px"><span>מסלול</span><span>%</span><span>ריבית</span><span>שנים</span><span></span></div>
+    ${o.tracks.map((t,ti)=>`<div class="row" style="grid-template-columns:minmax(0,1.3fr) minmax(0,.75fr) minmax(0,.6fr) minmax(0,.55fr) 30px">
       <select class="in" data-o="${oi}" data-ot="${ti}" data-ok="n" style="font-size:13px;padding:8px 6px">${TYPES.map(x=>`<option${x[0]===t.n?' selected':''}>${esc(x[0])}</option>`).join('')}</select>
       <input class="in" data-o="${oi}" data-ot="${ti}" data-ok="p" inputmode="decimal" value="${t.p}" style="padding:8px 6px">
       <input class="in" data-o="${oi}" data-ot="${ti}" data-ok="r" inputmode="decimal" value="${t.r}" style="padding:8px 6px">
@@ -1014,18 +1027,19 @@ function drawOffers(){
 function drawOfferCmp(d){
   const el=$('offCmp');if(!el)return;
   const cs=S.offers.map(o=>offerCalc(o,d.loan,S.cpi));
-  cs.forEach((c,i)=>{const e=$('op'+i);if(e)e.innerHTML=`החזר ראשון <b>${ils(c.first)}</b> · ריבית משוקללת <b>${pct(c.wrate)}</b>${Math.abs(c.sum-100)>=0.5?` · <span class="bad">סך המסלולים ${pct(c.sum)}</span>`:''}`});
+  cs.forEach((c,i)=>{const e=$('op'+i);if(e)e.innerHTML=(c.bTotal?`לפי הבנק: החזר ראשון <b>${ils(c.bFirst)}</b> · מקסימלי <b>${ils(c.bMax)}</b> · סה"כ <b>${ils(c.bTotal)}</b>${c.bRate?' · ריבית כוללת <b>'+c.bRate+'%</b>':''}<br>`:'')+(S.offers[i].edited?'<span class="warn">נתוני הבנק הוסרו כי המסלולים נערכו</span><br>':'')+`החזר ראשון <b>${ils(c.first)}</b> · ריבית משוקללת <b>${pct(c.wrate)}</b>${Math.abs(c.sum-100)>=0.5?` · <span class="bad">סך המסלולים ${pct(c.sum)}</span>`:''}`});
   if(S.offers.length<2){el.innerHTML='';return}
-  const rows=[['החזר חודשי ראשון','first'],['ריבית משוקללת','wrate'],['סה"כ תשלומים (בלי מדד)','nominal'],[`סה"כ צפוי (מדד ${S.cpi||0}%)`,'indexed'],['סה"כ ריבית (בלי מדד)','interest'],['תקופה ארוכה ביותר','maxY']];
-  const best=k=>Math.min(...cs.map(c=>c[k]));
-  const win=cs.reduce((b,c,i)=>c.indexed<cs[b].indexed?i:b,0);
-  el.innerHTML=`<div class="scroll" style="margin-top:12px"><table><tr><th></th>${S.offers.map((o,i)=>`<th style="color:var(--ink);font-weight:800">${esc(o.bank)}${i===win?' 🏆':''}</th>`).join('')}</tr>
-  ${rows.map(([l,k])=>`<tr><td style="font-weight:700;white-space:normal;min-width:110px">${l}</td>${cs.map(c=>`<td class="${k!=='maxY'&&c[k]===best(k)?'hit':''}">${k==='wrate'?pct(c[k]):k==='maxY'?c[k]+' שנים':ils(c[k])}</td>`).join('')}</tr>`).join('')}</table></div>
-  <p class="note">🏆 ההצעה הזולה ביותר לאורך כל התקופה, לפי הנחת המדד. ההשוואה מניחה שהריבית במסלולים המשתנים נשארת כמו היום.</p>`;
+  const anyB=cs.some(c=>c.bTotal),allB=cs.every(c=>c.bTotal);
+  const rows=(anyB?[['סה"כ לתשלום לפי הבנק','bTotal'],['החזר מקסימלי צפוי לפי הבנק','bMax'],['ריבית כוללת חזויה','bRate']]:[]).concat([['החזר חודשי ראשון','first'],['ריבית משוקללת','wrate'],['סה"כ תשלומים (בלי מדד)','nominal'],[`סה"כ צפוי (מדד ${S.cpi||0}%)`,'indexed'],['סה"כ ריבית (בלי מדד)','interest'],['סכום ההלוואה','loan'],['תקופה ארוכה ביותר','maxY']]);
+  const best=k=>Math.min(...cs.map(c=>c[k]==null?Infinity:c[k]));
+  const wk=allB?'bTotal':'indexed';const win=cs.reduce((b,c,i)=>c[wk]<cs[b][wk]?i:b,0);
+  el.innerHTML=`<div class="scroll" style="margin-top:12px"><table><tr><th></th>${S.offers.map((o,i)=>`<th style="color:var(--ink);font-weight:800;white-space:normal;min-width:90px">${esc(o.bank)}${o.basket?`<br><small style="font-weight:500">${esc(o.basket)}</small>`:''}${i===win?' 🏆':''}</th>`).join('')}</tr>
+  ${rows.map(([l,k])=>`<tr><td style="font-weight:700;white-space:normal;min-width:110px">${l}</td>${cs.map(c=>c[k]==null?'<td>—</td>':`<td class="${k!=='maxY'&&k!=='loan'&&c[k]===best(k)?'hit':''}">${k==='wrate'?pct(c[k]):k==='bRate'?c[k]+'%':k==='maxY'?c[k]+' שנים':ils(c[k])}</td>`).join('')}</tr>`).join('')}</table></div>
+  <p class="note">🏆 ההצעה הזולה ביותר לאורך כל התקופה – ${allB?'לפי הנתונים של הבנקים עצמם (כוללים תחזית מדד וריבית של בנק ישראל ועמלות)':'לפי הנחת המדד שלך, בהנחה שהריבית במסלולים המשתנים נשארת כמו היום'}.${cs.some(c=>Math.abs(c.loan-cs[0].loan)>1)?' <b>שים לב:</b> סכומי ההלוואה בהצעות שונים.':''}</p>`;
 }
 const offersBox=$('offers');
 offersBox.addEventListener('input',e=>{const t=e.target;if(t.dataset.o==null)return;const o=S.offers[+t.dataset.o];
-  if(t.dataset.ot!=null){const tr=o.tracks[+t.dataset.ot];tr[t.dataset.ok]=t.dataset.ok==='n'?t.value:pn(t.value)}else o[t.dataset.ok]=t.value;render()});
+  if(t.dataset.ot!=null){const tr=o.tracks[+t.dataset.ot];tr[t.dataset.ok]=t.dataset.ok==='n'?t.value:pn(t.value);if(o.bankTotal||o.bankFirst){o.bankFirst=o.bankMax=o.bankTotal=o.bankRate=null;o.edited=true}}else o[t.dataset.ok]=t.value;render()});
 offersBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.odel!=null){S.offers.splice(+b.dataset.odel,1)}
   else if(b.dataset.otdel){const[a,c]=b.dataset.otdel.split('_').map(Number);S.offers[a].tracks.splice(c,1)}
@@ -1034,6 +1048,110 @@ offersBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   drawOffers();render()});
 $('offAdd').addEventListener('click',()=>{S.offers.push({bank:BANKS[S.offers.length%7],tracks:[{n:'פריים',p:33,r:5,y:S.years},{n:'קבועה לא צמודה',p:34,r:4.8,y:S.years},{n:'משתנה כל 5 צמודה',p:33,r:3.9,y:S.years}]});drawOffers();render()});
 $('offCopy').addEventListener('click',()=>{S.offers.push({bank:BANKS[S.offers.length%7],tracks:S.tracks.map(t=>({n:t.n,p:t.p,r:t.r,y:S.years}))});drawOffers();render();toast('נוספה הצעה לפי התמהיל הנוכחי')});
+
+// Parses Israeli mortgage "אישור עקרוני" PDFs (Bank of Israel standard layout) into baskets.
+// Input: pages = [[{s, x, w, y}]]  (x = left, w = width, y = baseline; pdf.js coordinates)
+function parseOfferPages(pages){
+  const NUM=/^-?\d[\d,]*(\.\d+)?\s*%?$/;
+  const num=s=>parseFloat(String(s).replace(/[,%\s]/g,''));
+  const all=pages.flat().map(i=>i.s).join(' ');
+  const BANKMAP=[['דיסקונט','דיסקונט'],['לאומי','לאומי'],['הפועלים','הפועלים'],['מזרחי','מזרחי טפחות'],['טפחות','מזרחי טפחות'],['הבינלאומי','הבינלאומי'],['ירושלים','ירושלים'],['מרכנתיל','מרכנתיל']];
+  let bank='אחר',bc=0;BANKMAP.forEach(([k,v])=>{const c=all.split(k).length-1;if(c>bc){bc=c;bank=v}});
+  const rowsOf=items=>{const its=items.filter(i=>i.s&&i.s.trim()).map(i=>({...i,c:i.x+(i.w||0)/2})).sort((a,b)=>b.y-a.y);const rows=[];
+    its.forEach(i=>{const r=rows.find(r=>Math.abs(r.y-i.y)<=3);if(r)r.items.push(i);else rows.push({y:i.y,items:[i]})});
+    rows.forEach(r=>r.items.sort((a,b)=>b.c-a.c));return rows};
+  const txt=r=>r.items.map(i=>i.s).join(' ').replace(/\s+/g,' ').trim();
+  const typeOf=n=>{n=n.replace(/[()]/g,' ');const idx=/צמוד/.test(n)&&!/לא\s*צמוד/.test(n);
+    if(/פריים/.test(n))return'פריים';
+    if(/קבוע/.test(n))return idx?'קבועה צמודה':'קבועה לא צמודה';
+    if(/כל\s*2|2\s*\+\s*2/.test(n))return idx?'משתנה כל 2 צמודה':'משתנה כל 5 לא צמודה';
+    if(/מק"?מ|כל שנה/.test(n))return'משתנה כל שנה (מק"מ)';
+    return idx?'משתנה כל 5 צמודה':'משתנה כל 5 לא צמודה'};
+  const baskets=[];let cur=null;
+  pages.forEach((items,pi)=>{
+    const rows=rowsOf(items);
+    const hi=rows.findIndex(r=>r.items.some(i=>/מסלול\s*1/.test(i.s)));
+    if(hi<0){return}
+    // basket title: a row above the header that mentions סל
+    let title='';for(let k=hi-1;k>=0;k--){const t=txt(rows[k]);if(/סל/.test(t)&&t.length<30){title=t.replace(/\s+/g,' ');break}}
+    const anchors=rows[hi].items.filter(i=>/מסלול\s*\d|סה"?כ/.test(i.s)).map(i=>({c:i.c,tot:/סה"?כ/.test(i.s),n:+((i.s.match(/\d+/)||[0])[0])}));
+    if(!anchors.length)return;
+    anchors.sort((a,b)=>b.c-a.c);
+    const gaps=anchors.slice(1).map((a,k)=>anchors[k].c-a.c);const gap=gaps.length?Math.min(...gaps):150;
+    const labelX=anchors[0].c+gap*0.55;
+    const colOf=i=>{if(i.c>labelX)return'L';let best=null,bd=1e9;anchors.forEach((a,k)=>{const d=Math.abs(a.c-i.c);if(d<bd){bd=d;best=k}});return bd<gap*0.7?best:null};
+    const B={title:title||('סל '+(baskets.length+1)),page:pi+1,cols:anchors.map(a=>({tot:a.tot,n:a.n,name:'',amount:null,months:null,rate:null,first:null,max:null,total:null,cost:null}))};
+    const body=rows.slice(hi+1);
+    const isVal=r=>r.items.some(i=>colOf(i)!=='L'&&colOf(i)!=null&&NUM.test(i.s.trim()));
+    // names
+    const ni=body.findIndex(r=>/שם\s*הלוואה/.test(txt(r)));
+    if(ni>=0){for(let k=ni;k<body.length&&(k===ni||!isVal(body[k]));k++){body[k].items.forEach(i=>{const c=colOf(i);if(c!=='L'&&c!=null)B.cols[c].name+=' '+i.s})}}
+    // value rows with label blocks
+    body.forEach((r,k)=>{
+      if(!isVal(r))return;
+      let lab='';for(let j=k;j<body.length&&(j===k||!isVal(body[j]));j++)lab+=' '+body[j].items.filter(i=>colOf(i)==='L').map(i=>i.s).join(' ');
+      lab=lab.replace(/\s+/g,' ');
+      let key=null;
+      if(/סך\s*כל/.test(lab))key='total';
+      else if(/סכום\s*ההחזר/.test(lab))key=/הגבוה/.test(lab)?'max':'first';
+      else if(/הכוללת/.test(lab))key='cost';
+      else if(/סכום\s*הלוואה/.test(lab))key='amount';
+      else if(/תקופ(ת|ות)\s*(ה)?הלוואה|בחודשים/.test(lab))key='months';
+      r.items.forEach(i=>{const c=colOf(i);if(c==='L'||c==null||!NUM.test(i.s.trim()))return;
+        if(key&&B.cols[c][key]==null)B.cols[c][key]=num(i.s)});
+      // nominal rate: number in same column as a 'נומינלית' token on this row
+      r.items.forEach(i=>{if(!/נומינלית/.test(i.s))return;const c=colOf(i);if(c==='L'||c==null)return;
+        const n=r.items.filter(j=>colOf(j)===c&&NUM.test(j.s.trim()));if(n.length&&B.cols[c].rate==null)B.cols[c].rate=num(n[0].s)});
+    });
+    // continuation pages of the same basket are ignored (key rows are on the first page)
+    const tot=B.cols.find(c=>c.tot)||{};
+    const tracks=B.cols.filter(c=>!c.tot&&c.amount).map(c=>({name:c.name.replace(/\s+/g,' ').trim(),n:typeOf(c.name),amount:c.amount,months:c.months,y:c.months?Math.round(c.months/12*100)/100:null,r:c.rate,first:c.first,max:c.max,total:c.total}));
+    if(!tracks.length)return;
+    const amount=tot.amount||tracks.reduce((a,t)=>a+t.amount,0);
+    const ps=tracks.map(t=>Math.round(t.amount/amount*10000)/100);const fix=Math.round((100-ps.reduce((x,y)=>x+y,0))*100)/100;ps[ps.length-1]=Math.round((ps[ps.length-1]+fix)*100)/100;
+    const sumOr=(v,k)=>v||(tracks.every(t=>t[k])?Math.round(tracks.reduce((x,t)=>x+t[k],0)*100)/100:null);
+    baskets.push({bank,basket:B.title.replace(/^ /,''),page:B.page,amount,
+      tracks:tracks.map((t,k)=>({n:t.n,p:ps[k],r:t.r,y:t.y,amt:t.amount,src:t.name,first:t.first})),
+      bankFirst:sumOr(tot.first,'first'),bankMax:sumOr(tot.max,'max'),bankTotal:sumOr(tot.total,'total'),bankRate:tot.cost||null});
+  });
+  return{bank,baskets};
+}
+
+// ---------- bank offer PDF import ----------
+const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfjsP=null;
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.appendChild(s)});
+const loadPdfjs=()=>pdfjsP||(pdfjsP=(async()=>{await loadScript(PDFJS_BASE+'pdf.worker.min.js');await loadScript(PDFJS_BASE+'pdf.min.js');const L=window.pdfjsLib;try{L.GlobalWorkerOptions.workerSrc=PDFJS_BASE+'pdf.worker.min.js'}catch(e){}return L})().catch(e=>{pdfjsP=null;throw e}));
+let PICK=null;
+async function importOfferPdf(file){
+  toast('קורא את ההצעה…');
+  try{
+    const L=await loadPdfjs();
+    const buf=await file.arrayBuffer();
+    const doc=await L.getDocument({data:new Uint8Array(buf)}).promise;
+    const pages=[];
+    for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();pages.push(tc.items.map(i=>({s:i.str,x:i.transform[4],w:i.width,y:i.transform[5]})))}
+    const r=parseOfferPages(pages);
+    if(!r.baskets.length){toast('לא נמצאו סלים בקובץ – אפשר למלא ידנית');return}
+    PICK={file:file.name,bank:r.bank,baskets:r.baskets};drawPick();$('pickOv').hidden=false;
+  }catch(e){toast(/load/.test(e&&e.message)?'אין חיבור לאינטרנט לטעינת קורא ה-PDF':'לא הצלחתי לקרוא את הקובץ')}
+}
+function drawPick(){
+  const uni=b=>/אחיד/.test(b.basket);
+  $('pickBody').innerHTML=`<p class="note" style="margin:0 0 10px">נמצאו ${PICK.baskets.length} סלים בהצעה של <b>${esc(PICK.bank)}</b>. סמן מה להוסיף להשוואה:</p>`+
+  PICK.baskets.map((b,i)=>`<label class="pk"><input type="checkbox" data-pk="${i}"${uni(b)?'':' checked'}><div><b>${esc(b.basket)}</b> · ${b.tracks.length} מסלולים · ${ils(b.amount)}
+   <small>${b.tracks.map(t=>`${esc(t.n)} ${t.p}% · ${t.r}% · ${t.y} ש'`).join('<br>')}</small>
+   <span>החזר ראשון ${b.bankFirst?ils(b.bankFirst):'—'} · מקסימלי ${b.bankMax?ils(b.bankMax):'—'} · סה"כ ${b.bankTotal?ils(b.bankTotal):'—'}${b.bankRate?` · ריבית כוללת ${b.bankRate}%`:''}</span></div></label>`).join('');
+}
+$('offPdf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importOfferPdf(f)});
+$('pickOv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='pickCancel'){$('pickOv').hidden=true;PICK=null;return}
+  if(b.id==='pickAdd'){const sel=[...document.querySelectorAll('[data-pk]:checked')].map(c=>PICK.baskets[+c.dataset.pk]);
+    if(!sel.length){toast('לא נבחר סל');return}
+    sel.forEach(b=>S.offers.push({bank:BANKS.includes(b.bank)?b.bank:'אחר',basket:b.basket,amount:b.amount,src:PICK.file,
+      tracks:b.tracks.map(t=>({n:t.n,p:t.p,r:t.r,y:t.y})),bankFirst:b.bankFirst,bankMax:b.bankMax,bankTotal:b.bankTotal,bankRate:b.bankRate}));
+    logH(`נקלטה הצעה מ${PICK.bank} (${sel.length} סלים)`);
+    $('pickOv').hidden=true;PICK=null;drawOffers();render();toast('ההצעה נוספה להשוואה')}});
 
 // init fields
 initFields();
